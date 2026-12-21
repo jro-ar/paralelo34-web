@@ -77,3 +77,4 @@ footer a{display:block;padding:4px 0}
 .adl{font:600 11px Montserrat,sans-serif;color:var(--mut);justify-self:start}
 .ads.movil{display:none;padding:24px 0;border-bottom:1px solid var(--line)}
 @media(max-width:1000px){.ads.movil{display:grid}aside .ads{display:none}}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}

@@ -94,6 +94,28 @@ def fecha(item):
             return d
     return None
 
+MRSS = "{http://search.yahoo.com/mrss/}"
+
+def foto(it):
+    """Foto principal de la nota, tal como la publica el medio en su canal (igual que en
+    Datapolitica y Actualidad, que usan la imagen principal del articulo)."""
+    cands = []
+    for el in it.findall("enclosure"):
+        if "image" in (el.get("type") or "") or re.search(r"\.(jpe?g|png|webp)", el.get("url") or "", re.I):
+            cands.append(el.get("url"))
+    for tag in ("content", "thumbnail"):
+        for el in it.iter(MRSS + tag):
+            if (el.get("medium") in (None, "image")) and "video" not in (el.get("type") or ""):
+                cands.append(el.get("url"))
+    for campo in ("description", "{http://purl.org/rss/1.0/modules/content/}encoded"):
+        m = re.search(r'<img[^>]+src=["\']([^"\']+)', it.findtext(campo) or "")
+        if m:
+            cands.append(html.unescape(m.group(1)))
+    for u in cands:
+        if u and u.startswith("http") and not re.search(r"logo|icon|favicon|placeholder|pixel", u, re.I):
+            return u.replace("http://", "https://", 1)
+    return ""
+
 def leer_fuente(medio, sec, url):
     raiz = ET.fromstring(bajar(url))
     notas = []
@@ -109,7 +131,7 @@ def leer_fuente(medio, sec, url):
         if desc.lower().startswith(tit.lower()[:40]):
             desc = ""  # algunos medios repiten el titulo como descripcion
         notas.append({"titulo": tit, "link": link, "fecha": d, "medio": medio,
-                      "sec": sec, "resumen": cortar(desc, RESUMEN)})
+                      "sec": sec, "resumen": cortar(desc, RESUMEN), "img": foto(it)})
     return notas
 
 # ---------------------------------------------------------------- ordenar
@@ -129,6 +151,8 @@ def agrupar(notas):
             q = g["pal"]
             if p and q and len(p & q) / min(len(p), len(q)) >= 0.6:
                 g["medios"].add(n["medio"])
+                if not g.get("img") and n.get("img"):
+                    g["img"] = n["img"]
                 break
         else:
             n = dict(n, medios={n["medio"]}, pal=p)
@@ -216,10 +240,15 @@ SEC_COLOR = {s: i % len(COLORES) for i, (s, _) in enumerate(SECCIONES)}
 
 def ilustracion(n, i):
     b, f = COLORES[(SEC_COLOR.get(n["sec"], 0) + i) % len(COLORES)]
+    img = ""
+    if n.get("img"):
+        carga = "eager" if i == 0 else "lazy"
+        img = (f'<img src="{E(n["img"])}" alt="" loading="{carga}" decoding="async" '
+               f'referrerpolicy="no-referrer" onerror="this.remove()">')
     y = 55 + (i * 7) % 25
     x = 30 + (i * 23) % 100
     return (f'<div class="ph" style="background:{b}"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
-            f'<circle cx="{x}" cy="{y-8}" r="22" fill="{f}" opacity=".9"/><rect x="0" y="{y}" width="160" height="4" fill="{f}"/></svg></div>')
+            f'<circle cx="{x}" cy="{y-8}" r="22" fill="{f}" opacity=".9"/><rect x="0" y="{y}" width="160" height="4" fill="{f}"/></svg>{img}</div>')
 
 def hora(d):
     d = d.astimezone(AR)
@@ -352,7 +381,7 @@ def main():
             fallas.append(url)
             print(f"FALLA {medio:8} {sec:13} {e}")
     grupos = agrupar(todas)
-    print(f"Total: {len(todas)} notas, {len(grupos)} temas, {len(fallas)} fuentes con falla")
+    print(f"Total: {len(todas)} notas, {len(grupos)} temas ({sum(1 for g in grupos if g.get('img'))} con foto), {len(fallas)} fuentes con falla")
     if len(grupos) < MIN_NOTAS:
         print("Muy pocas notas: no se publica para no romper el sitio.")
         sys.exit(1)
@@ -397,7 +426,8 @@ def main():
     if os.path.exists(os.path.join(BASE, "CNAME")):
         shutil.copy(os.path.join(BASE, "CNAME"), OUT)
     open(os.path.join(OUT, "estado.json"), "w").write(json.dumps(
-        {"actualizado": AHORA.isoformat(), "notas": len(todas), "temas": len(grupos), "fuentes_con_falla": fallas}, ensure_ascii=False, indent=1))
+        {"actualizado": AHORA.isoformat(), "notas": len(todas), "temas": len(grupos),
+         "temas_con_foto": sum(1 for g in grupos if g.get("img")), "fuentes_con_falla": fallas}, ensure_ascii=False, indent=1))
     print("Sitio armado en _site:", ", ".join(rutas))
 
 if __name__ == "__main__":
