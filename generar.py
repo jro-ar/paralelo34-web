@@ -1,0 +1,339 @@
+#!/usr/bin/env python3
+"""Paralelo 34 - generador del sitio.
+
+Lee los canales RSS oficiales de medios argentinos, arma la portada y las
+secciones con el diseño de Paralelo 34 y deja todo en la carpeta _site.
+Modo actual: "B" (titulo + resumen corto + link a la fuente). Sin IA, costo cero.
+Si no consigue suficientes notas, termina con error y NO se reemplaza el sitio
+que ya esta en linea.
+"""
+import html, json, os, re, shutil, sys, time, unicodedata
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone, timedelta
+from email.utils import parsedate_to_datetime
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(BASE, "_site")
+DOMINIO = os.environ.get("SITIO_URL", "https://paralelo34.com.ar").rstrip("/")
+AR = timezone(timedelta(hours=-3))
+AHORA = datetime.now(timezone.utc)
+MAX_HORAS = 36          # notas mas viejas no se muestran
+MIN_NOTAS = 25          # si hay menos, no se publica (se deja el sitio anterior)
+RESUMEN = 190           # largo maximo del resumen, en caracteres
+
+SECCIONES = [  # slug, nombre
+    ("politica", "Política"), ("economia", "Economía"), ("sociedad", "Sociedad"),
+    ("policiales", "Policiales"), ("deportes", "Deportes"), ("mundo", "Mundo"),
+    ("espectaculos", "Espectáculos"), ("tecnologia", "Tecnología"),
+]
+NOMBRE = dict(SECCIONES)
+
+FUENTES = [  # medio, seccion, url
+    ("Clarín", "politica", "https://www.clarin.com/rss/politica/"),
+    ("Clarín", "economia", "https://www.clarin.com/rss/economia/"),
+    ("Clarín", "sociedad", "https://www.clarin.com/rss/sociedad/"),
+    ("Clarín", "policiales", "https://www.clarin.com/rss/policiales/"),
+    ("Clarín", "deportes", "https://www.clarin.com/rss/deportes/"),
+    ("Clarín", "mundo", "https://www.clarin.com/rss/mundo/"),
+    ("Clarín", "espectaculos", "https://www.clarin.com/rss/espectaculos/"),
+    ("Clarín", "tecnologia", "https://www.clarin.com/rss/tecnologia/"),
+    ("Infobae", "politica", "https://www.infobae.com/arc/outboundfeeds/rss/category/politica/"),
+    ("Infobae", "economia", "https://www.infobae.com/arc/outboundfeeds/rss/category/economia/"),
+    ("Infobae", "sociedad", "https://www.infobae.com/arc/outboundfeeds/rss/category/sociedad/"),
+    ("Infobae", "deportes", "https://www.infobae.com/arc/outboundfeeds/rss/category/deportes/"),
+    ("Infobae", "mundo", "https://www.infobae.com/arc/outboundfeeds/rss/category/america/"),
+    ("Infobae", "espectaculos", "https://www.infobae.com/arc/outboundfeeds/rss/category/teleshow/"),
+    ("Infobae", "tecnologia", "https://www.infobae.com/arc/outboundfeeds/rss/category/tecno/"),
+    ("Perfil", "politica", "https://www.perfil.com/feed/politica"),
+    ("Perfil", "economia", "https://www.perfil.com/feed/economia"),
+    ("Perfil", "sociedad", "https://www.perfil.com/feed/sociedad"),
+    ("Perfil", "deportes", "https://www.perfil.com/feed/deportes"),
+    ("Perfil", "mundo", "https://www.perfil.com/feed/internacional"),
+    ("Perfil", "espectaculos", "https://www.perfil.com/feed/espectaculos"),
+    ("Perfil", "tecnologia", "https://www.perfil.com/feed/tecnologia"),
+    ("Ámbito", "economia", "https://www.ambito.com/rss/pages/economia.xml"),
+    ("Ámbito", "politica", "https://www.ambito.com/rss/pages/politica.xml"),
+]
+
+# ---------------------------------------------------------------- lectura
+def bajar(url, intentos=2):
+    for i in range(intentos):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Paralelo34; +https://paralelo34.com.ar)"})
+            with urllib.request.urlopen(req, timeout=25) as r:
+                return r.read()
+        except Exception as e:
+            err = e
+            time.sleep(2)
+    raise err
+
+def limpiar(t):
+    t = re.sub(r"<[^>]+>", " ", t or "")
+    t = html.unescape(t)
+    return re.sub(r"\s+", " ", t).strip()
+
+def cortar(t, n):
+    if len(t) <= n:
+        return t
+    t = t[:n].rsplit(" ", 1)[0].rstrip(",;:-–— ")
+    return t + "…"
+
+def fecha(item):
+    for tag in ("pubDate", "{http://purl.org/dc/elements/1.1/}date"):
+        el = item.find(tag)
+        if el is not None and el.text:
+            try:
+                d = parsedate_to_datetime(el.text.strip())
+            except Exception:
+                try:
+                    d = datetime.fromisoformat(el.text.strip().replace("Z", "+00:00"))
+                except Exception:
+                    continue
+            if d.tzinfo is None:
+                d = d.replace(tzinfo=timezone.utc)
+            return d
+    return None
+
+def leer_fuente(medio, sec, url):
+    raiz = ET.fromstring(bajar(url))
+    notas = []
+    for it in raiz.iter("item"):
+        tit = limpiar(it.findtext("title"))
+        link = (it.findtext("link") or "").strip()
+        d = fecha(it)
+        if not tit or not link.startswith("http") or d is None:
+            continue
+        if (AHORA - d).total_seconds() > MAX_HORAS * 3600 or d > AHORA + timedelta(hours=1):
+            continue
+        desc = limpiar(it.findtext("description"))
+        if desc.lower().startswith(tit.lower()[:40]):
+            desc = ""  # algunos medios repiten el titulo como descripcion
+        notas.append({"titulo": tit, "link": link, "fecha": d, "medio": medio,
+                      "sec": sec, "resumen": cortar(desc, RESUMEN)})
+    return notas
+
+# ---------------------------------------------------------------- ordenar
+VACIAS = set("el la los las un una unos unas de del al a y o en por para con sin sobre que se su sus es lo como mas más tras ante entre hoy".split())
+
+def palabras(t):
+    t = unicodedata.normalize("NFD", t.lower())
+    t = "".join(c for c in t if unicodedata.category(c) != "Mn")
+    return {w for w in re.findall(r"[a-z0-9]+", t) if w not in VACIAS and len(w) > 2}
+
+def agrupar(notas):
+    """Une notas de distintos medios sobre el mismo hecho."""
+    grupos = []
+    for n in sorted(notas, key=lambda x: x["fecha"], reverse=True):
+        p = palabras(n["titulo"])
+        for g in grupos:
+            q = g["pal"]
+            if p and q and len(p & q) / min(len(p), len(q)) >= 0.6:
+                g["medios"].add(n["medio"])
+                break
+        else:
+            n = dict(n, medios={n["medio"]}, pal=p)
+            grupos.append(n)
+    return grupos
+
+# ---------------------------------------------------------------- dolar
+def dolar():
+    try:
+        datos = json.loads(bajar("https://dolarapi.com/v1/dolares"))
+    except Exception as e:
+        print("Dolar: sin datos", e)
+        return None
+    quiero = [("oficial", "Oficial"), ("blue", "Blue"), ("bolsa", "MEP"), ("tarjeta", "Tarjeta")]
+    filas = []
+    for casa, nom in quiero:
+        d = next((x for x in datos if x.get("casa") == casa), None)
+        if not d:
+            continue
+        f = lambda v: "—" if v in (None, 0) else "$" + f"{v:,.0f}".replace(",", ".")
+        filas.append((nom, f(d.get("compra")), f(d.get("venta"))))
+    return filas or None
+
+# ---------------------------------------------------------------- html
+E = html.escape
+LOGO = open(os.path.join(BASE, "assets", "logo.svgfrag"), encoding="utf-8").read()
+COLORES = [("#0E1B2C", "#FFB400"), ("#1D3A5F", "#FFFFFF"), ("#FFB400", "#0E1B2C"), ("#2B4A3F", "#FFB400"), ("#5B2333", "#FFFFFF")]
+SEC_COLOR = {s: i % len(COLORES) for i, (s, _) in enumerate(SECCIONES)}
+
+def ilustracion(n, i):
+    b, f = COLORES[(SEC_COLOR.get(n["sec"], 0) + i) % len(COLORES)]
+    y = 55 + (i * 7) % 25
+    x = 30 + (i * 23) % 100
+    return (f'<div class="ph" style="background:{b}"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
+            f'<circle cx="{x}" cy="{y-8}" r="22" fill="{f}" opacity=".9"/><rect x="0" y="{y}" width="160" height="4" fill="{f}"/></svg></div>')
+
+def hora(d):
+    d = d.astimezone(AR)
+    hoy = AHORA.astimezone(AR).date()
+    return d.strftime("%H:%M") if d.date() == hoy else d.strftime("%d/%m %H:%M")
+
+def fuente(n):
+    otros = len(n["medios"]) - 1
+    extra = f" · también en {otros} medio{'s' if otros > 1 else ''} más" if otros > 0 else ""
+    return f'<span class="src">{E(n["medio"])} · {hora(n["fecha"])}{extra}</span>'
+
+def enlace(n, adentro):
+    return f'<a href="{E(n["link"])}" target="_blank" rel="noopener">{adentro}</a>'
+
+CSS = open(os.path.join(BASE, "estilo.css"), encoding="utf-8").read()
+
+def pagina(titulo, desc, ruta, actual, lead, side, grid, rank, dol, tick):
+    nav = "".join(f'<a href="/{s}/"{" aria-current=\"page\"" if s == actual else ""}>{n}</a>'
+                  for s, n in [("", "Portada")] + SECCIONES)
+    fnav = "".join(f'<a href="/{s}/">{n}</a>' for s, n in SECCIONES)
+    canon = DOMINIO + ruta
+    hoy = AHORA.astimezone(AR)
+    dias = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+    meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+    fecha_txt = f"{dias[hoy.weekday()]}, {hoy.day} de {meses[hoy.month-1]} de {hoy.year}"
+    lead_html = enlace(lead, ilustracion(lead, 0) + f'<span class="tag">{NOMBRE[lead["sec"]]}</span><h1>{E(lead["titulo"])}</h1>'
+                       + (f'<p>{E(lead["resumen"])}</p>' if lead["resumen"] else "") + fuente(lead))
+    side_html = "".join(enlace(n, ilustracion(n, i + 1) + f'<div><span class="tag">{NOMBRE[n["sec"]]}</span><h3>{E(n["titulo"])}</h3>{fuente(n)}</div>')
+                        for i, n in enumerate(side))
+    grid_html = "".join(enlace(n, ilustracion(n, i + 4) + f'<span class="tag">{NOMBRE[n["sec"]]}</span><h3>{E(n["titulo"])}</h3>'
+                               + (f'<p>{E(n["resumen"])}</p>' if n["resumen"] else "") + fuente(n))
+                        for i, n in enumerate(grid))
+    rank_html = "".join("<li>" + enlace(n, "<h3>" + E(n["titulo"]) + "</h3>") + "</li>" for n in rank)
+    dol_html = ""
+    if dol:
+        filas = "".join(f"<span>{a}</span><b>{b}</b><b>{c}</b>" for a, b, c in dol)
+        dol_html = (f'<div class="box"><h2 class="sec">Dólar hoy</h2><div class="k"><span class="h"></span><span class="h">Compra</span>'
+                    f'<span class="h">Venta</span>{filas}</div><p class="note" style="margin:12px 0 0">Actualizado {hora(AHORA)} · Fuente: DolarApi</p></div>')
+    tick_html = "   ·   ".join(E(n["titulo"]) for n in tick)
+    ld = {"@context": "https://schema.org", "@type": "WebSite" if not actual else "CollectionPage",
+          "name": "Paralelo 34", "url": canon, "inLanguage": "es-AR"}
+    return f"""<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{E(titulo)}</title>
+<meta name="description" content="{E(desc)}">
+<link rel="canonical" href="{canon}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Paralelo 34">
+<meta property="og:title" content="{E(titulo)}"><meta property="og:description" content="{E(desc)}">
+<meta property="og:url" content="{canon}"><meta property="og:image" content="{DOMINIO}/assets/compartir.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@Paralelo34AR">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta name="theme-color" content="#0E1B2C">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>{CSS}</style>
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+</head>
+<body>
+<header>
+ <div class="w">
+  <div class="top"><span>{fecha_txt}</span><span>Buenos Aires · 34° Sur</span></div>
+  <div class="bar">
+   <a href="/" aria-label="Paralelo 34, ir a la portada">{LOGO}</a>
+   <a class="x" href="https://x.com/Paralelo34AR" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.2 2h3.4l-7.4 8.5L23 22h-6.8l-5.3-7-6.1 7H1.4l7.9-9.1L1 2h7l4.8 6.4L18.2 2Zm-1.2 18h1.9L7.1 4H5.1L17 20Z"/></svg><span>Seguinos</span></a>
+  </div>
+ </div>
+ <nav aria-label="Secciones"><div class="w">{nav}</div></nav>
+ <div class="tick"><div class="w"><b>Último momento</b><span>{tick_html}</span></div></div>
+</header>
+<main class="w">
+ <p class="note">Resumen de lo que publican los medios argentinos. Cada nota abre en su fuente original.</p>
+ <section class="hero">{lead_html}<div class="side">{side_html}</div></section>
+ <div class="cols">
+  <section><h2 class="sec">{"Lo último" if not actual else NOMBRE[actual]}</h2><div class="grid">{grid_html}</div></section>
+  <aside>
+   <div class="box"><h2 class="sec">Lo más cubierto</h2><ol class="rank">{rank_html}</ol><p class="note" style="margin:10px 0 0">Los temas que más medios están publicando.</p></div>
+   {dol_html}
+  </aside>
+ </div>
+</main>
+<footer>
+ <div class="w">
+  <div>{LOGO}<p style="margin:0">Noticias de Argentina y el mundo, desde el paralelo 34 sur. Lo que pasa, claro y al momento.</p></div>
+  <div><h4>Secciones</h4>{fnav}</div>
+  <div><h4>Paralelo 34</h4><a href="mailto:paralelo34ar@gmail.com">paralelo34ar@gmail.com</a><a href="https://x.com/Paralelo34AR" target="_blank" rel="noopener">X: @Paralelo34AR</a></div>
+ </div>
+ <div class="copy">© {hoy.year} Paralelo 34 · paralelo34.com.ar · Actualizado {hora(AHORA)}</div>
+</footer>
+</body>
+</html>
+"""
+
+def armar(notas, actual, dol):
+    """Reparte las notas en los bloques de la pagina."""
+    por_cobertura = sorted(notas, key=lambda n: (len(n["medios"]), n["fecha"]), reverse=True)
+    lead = por_cobertura[0]
+    resto = [n for n in notas if n is not lead]
+    if not actual:
+        # portada: variedad de secciones en los destacados
+        side, vistas = [], {lead["sec"]}
+        for n in sorted(resto, key=lambda n: (len(n["medios"]), n["fecha"]), reverse=True):
+            if n["sec"] not in vistas:
+                side.append(n); vistas.add(n["sec"])
+            if len(side) == 3:
+                break
+    else:
+        side = resto[:3]
+    usados = {id(lead)} | {id(n) for n in side}
+    grid = [n for n in resto if id(n) not in usados][:24 if not actual else 30]
+    rank = [n for n in por_cobertura if len(n["medios"]) > 1][:5] or por_cobertura[:5]
+    tick = notas[:5]
+    return lead, side, grid, rank, dol, tick
+
+def main():
+    todas, fallas = [], []
+    for medio, sec, url in FUENTES:
+        try:
+            n = leer_fuente(medio, sec, url)
+            print(f"OK   {medio:8} {sec:13} {len(n):3} notas")
+            todas += n
+        except Exception as e:
+            fallas.append(url)
+            print(f"FALLA {medio:8} {sec:13} {e}")
+    grupos = agrupar(todas)
+    print(f"Total: {len(todas)} notas, {len(grupos)} temas, {len(fallas)} fuentes con falla")
+    if len(grupos) < MIN_NOTAS:
+        print("Muy pocas notas: no se publica para no romper el sitio.")
+        sys.exit(1)
+    dol = dolar()
+    shutil.rmtree(OUT, ignore_errors=True)
+    os.makedirs(OUT)
+    shutil.copytree(os.path.join(BASE, "assets"), os.path.join(OUT, "assets"),
+                    ignore=shutil.ignore_patterns("*.svgfrag"))
+    def escribir(ruta, contenido):
+        dest = os.path.join(OUT, ruta.strip("/"), "index.html") if ruta != "/" else os.path.join(OUT, "index.html")
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        open(dest, "w", encoding="utf-8").write(contenido)
+    escribir("/", pagina("Paralelo 34 – Noticias de Argentina y el mundo",
+                         "Las noticias de Argentina y el mundo, claras y al momento: política, economía, sociedad, deportes y más.",
+                         "/", "", *armar(grupos, "", dol)))
+    rutas = ["/"]
+    for s, nom in SECCIONES:
+        ns = [g for g in grupos if g["sec"] == s]
+        if len(ns) < 4:
+            print(f"Seccion {s}: pocas notas ({len(ns)}), se arma igual con lo que hay")
+            if not ns:
+                continue
+        escribir(f"/{s}/", pagina(f"{nom} – Paralelo 34", f"Las últimas noticias de {nom.lower()} en Argentina y el mundo.",
+                                  f"/{s}/", s, *armar(ns, s, dol)))
+        rutas.append(f"/{s}/")
+    hoy = AHORA.strftime("%Y-%m-%d")
+    open(os.path.join(OUT, "sitemap.xml"), "w").write(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"<url><loc>{DOMINIO}{r}</loc><lastmod>{hoy}</lastmod><changefreq>hourly</changefreq></url>\n" for r in rutas)
+        + "</urlset>\n")
+    open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {DOMINIO}/sitemap.xml\n")
+    open(os.path.join(OUT, "404.html"), "w", encoding="utf-8").write(
+        '<!DOCTYPE html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<title>Página no encontrada – Paralelo 34</title><meta http-equiv="refresh" content="3;url=/"></head>'
+        '<body style="font-family:sans-serif;text-align:center;padding:60px">La página no existe. Te llevamos a la <a href="/">portada</a>.</body></html>')
+    if os.path.exists(os.path.join(BASE, "CNAME")):
+        shutil.copy(os.path.join(BASE, "CNAME"), OUT)
+    open(os.path.join(OUT, "estado.json"), "w").write(json.dumps(
+        {"actualizado": AHORA.isoformat(), "notas": len(todas), "temas": len(grupos), "fuentes_con_falla": fallas}, ensure_ascii=False, indent=1))
+    print("Sitio armado en _site:", ", ".join(rutas))
+
+if __name__ == "__main__":
+    main()
