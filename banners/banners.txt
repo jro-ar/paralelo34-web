@@ -1,0 +1,6 @@
+# BANNERS DE PARALELO 34
+# Para que un banner lleve a una página, escribí una línea así (archivo | link | hasta cuándo):
+#   edesur_12_2026.jpg | https://www.edesur.com.ar | 31/01/2027
+# La fecha es opcional: ese día el banner deja de aparecer solo.
+# Las líneas que empiezan con # no cuentan.
+
