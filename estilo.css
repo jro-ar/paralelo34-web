@@ -71,3 +71,9 @@ footer a{display:block;padding:4px 0}
 
 .src{display:block;margin-top:8px;font:600 12px Montserrat,sans-serif;color:var(--mut)}
 .hero>a{display:block}
+.ads{display:grid;gap:16px;justify-items:center}
+.ads a,.ads img{display:block;max-width:100%}
+.ads img{width:300px;height:auto;border-radius:4px}
+.adl{font:600 11px Montserrat,sans-serif;color:var(--mut);justify-self:start}
+.ads.movil{display:none;padding:24px 0;border-bottom:1px solid var(--line)}
+@media(max-width:1000px){.ads.movil{display:grid}aside .ads{display:none}}

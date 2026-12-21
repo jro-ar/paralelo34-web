@@ -152,6 +152,62 @@ def dolar():
         filas.append((nom, f(d.get("compra")), f(d.get("venta"))))
     return filas or None
 
+# ---------------------------------------------------------------- banners
+EXT_IMG = (".jpg", ".jpeg", ".png", ".gif", ".webp")
+
+def leer_banners():
+    """Carpeta banners/: cada imagen es un banner. banners.txt (opcional) dice
+    a donde lleva y hasta cuando:  archivo.jpg | https://sitio.com | 31/01/2027
+    Si una imagen no esta en banners.txt y su nombre parece un sitio
+    (ej. edesur.com.ar.jpg), lleva a ese sitio. Si no, se muestra sin link."""
+    carpeta = os.path.join(BASE, "banners")
+    if not os.path.isdir(carpeta):
+        return []
+    datos = {}
+    txt = os.path.join(carpeta, "banners.txt")
+    if os.path.exists(txt):
+        for linea in open(txt, encoding="utf-8", errors="ignore"):
+            linea = linea.strip()
+            if not linea or linea.startswith("#"):
+                continue
+            partes = [x.strip() for x in linea.split("|")]
+            datos[partes[0].lower()] = partes[1:]
+    hoy = AHORA.astimezone(AR).date()
+    lista = []
+    for f in sorted(os.listdir(carpeta)):
+        if not f.lower().endswith(EXT_IMG):
+            continue
+        extra = datos.get(f.lower(), [])
+        link = next((x for x in extra if x.startswith("http") or re.match(r"^[a-z0-9-]+(\.[a-z0-9-]+)+(/.*)?$", x.lower())), "")
+        hasta = next((x for x in extra if re.match(r"^\d{1,2}/\d{1,2}/\d{2,4}$", x)), "")
+        if hasta:
+            d, m, a = hasta.split("/")
+            a = int(a) + (2000 if int(a) < 100 else 0)
+            try:
+                if datetime(a, int(m), int(d)).date() < hoy:
+                    print("Banner vencido, no se muestra:", f)
+                    continue
+            except ValueError:
+                print("Fecha mal escrita en banners.txt, se ignora:", hasta)
+        if not link:
+            nombre = os.path.splitext(f)[0]
+            if re.match(r"^[a-z0-9-]+(\.[a-z0-9-]+)+$", nombre.lower()):
+                link = nombre.lower()
+        if link and not link.startswith("http"):
+            link = "https://" + link
+        lista.append({"archivo": f, "link": link})
+    print(f"Banners: {len(lista)}")
+    return lista
+
+def banners_html(bs, pref):
+    if not bs:
+        return ""
+    items = []
+    for b in bs:
+        img = f'<img src="{pref}banners/{E(b["archivo"])}" alt="Publicidad" loading="lazy" width="300">'
+        items.append(f'<a href="{E(b["link"])}" target="_blank" rel="sponsored noopener">{img}</a>' if b["link"] else img)
+    return '<div class="ads"><span class="adl">Publicidad</span>' + "".join(items) + "</div>"
+
 # ---------------------------------------------------------------- html
 E = html.escape
 LOGO = open(os.path.join(BASE, "assets", "logo.svgfrag"), encoding="utf-8").read()
@@ -178,9 +234,11 @@ def fuente(n):
 def enlace(n, adentro):
     return f'<a href="{E(n["link"])}" target="_blank" rel="noopener">{adentro}</a>'
 
+BANNERS = []
 CSS = open(os.path.join(BASE, "estilo.css"), encoding="utf-8").read()
 
 def pagina(titulo, desc, ruta, actual, pref, lead, side, grid, rank, dol, tick):
+    ads = banners_html(BANNERS, pref)
     nav = "".join(f'<a href="{pref}{s}{"/" if s else ""}"{" aria-current=\"page\"" if s == actual else ""}>{n}</a>'
                   for s, n in [("", "Portada")] + SECCIONES).replace('href=""', 'href="./"')
     fnav = "".join(f'<a href="{pref}{s}{"/" if s else ""}">{n}</a>' for s, n in SECCIONES)
@@ -240,9 +298,11 @@ def pagina(titulo, desc, ruta, actual, pref, lead, side, grid, rank, dol, tick):
 <main class="w">
  <p class="note">Resumen de lo que publican los medios argentinos. Cada nota abre en su fuente original.</p>
  <section class="hero">{lead_html}<div class="side">{side_html}</div></section>
+ {ads.replace('class="ads"', 'class="ads movil"', 1) if ads else ""}
  <div class="cols">
   <section><h2 class="sec">{"Lo último" if not actual else NOMBRE[actual]}</h2><div class="grid">{grid_html}</div></section>
   <aside>
+   {ads}
    <div class="box"><h2 class="sec">Lo más cubierto</h2><ol class="rank">{rank_html}</ol><p class="note" style="margin:10px 0 0">Los temas que más medios están publicando.</p></div>
    {dol_html}
   </aside>
@@ -297,10 +357,16 @@ def main():
         print("Muy pocas notas: no se publica para no romper el sitio.")
         sys.exit(1)
     dol = dolar()
+    global BANNERS
+    BANNERS = leer_banners()
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(OUT)
     shutil.copytree(os.path.join(BASE, "assets"), os.path.join(OUT, "assets"),
                     ignore=shutil.ignore_patterns("*.svgfrag"))
+    if BANNERS:
+        os.makedirs(os.path.join(OUT, "banners"))
+        for b in BANNERS:
+            shutil.copy(os.path.join(BASE, "banners", b["archivo"]), os.path.join(OUT, "banners", b["archivo"]))
     def escribir(ruta, contenido):
         dest = os.path.join(OUT, ruta.strip("/"), "index.html") if ruta != "/" else os.path.join(OUT, "index.html")
         os.makedirs(os.path.dirname(dest), exist_ok=True)
