@@ -50,7 +50,6 @@ FUENTES = [  # medio, seccion, url
     ("Perfil", "sociedad", "https://www.perfil.com/feed/sociedad"),
     ("Perfil", "deportes", "https://www.perfil.com/feed/deportes"),
     ("Perfil", "mundo", "https://www.perfil.com/feed/internacional"),
-    ("Perfil", "espectaculos", "https://www.perfil.com/feed/espectaculos"),
     ("Perfil", "tecnologia", "https://www.perfil.com/feed/tecnologia"),
     ("Ámbito", "economia", "https://www.ambito.com/rss/pages/economia.xml"),
     ("Ámbito", "politica", "https://www.ambito.com/rss/pages/politica.xml"),
@@ -181,10 +180,10 @@ def enlace(n, adentro):
 
 CSS = open(os.path.join(BASE, "estilo.css"), encoding="utf-8").read()
 
-def pagina(titulo, desc, ruta, actual, lead, side, grid, rank, dol, tick):
-    nav = "".join(f'<a href="/{s}/"{" aria-current=\"page\"" if s == actual else ""}>{n}</a>'
-                  for s, n in [("", "Portada")] + SECCIONES)
-    fnav = "".join(f'<a href="/{s}/">{n}</a>' for s, n in SECCIONES)
+def pagina(titulo, desc, ruta, actual, pref, lead, side, grid, rank, dol, tick):
+    nav = "".join(f'<a href="{pref}{s}{"/" if s else ""}"{" aria-current=\"page\"" if s == actual else ""}>{n}</a>'
+                  for s, n in [("", "Portada")] + SECCIONES).replace('href=""', 'href="./"')
+    fnav = "".join(f'<a href="{pref}{s}{"/" if s else ""}">{n}</a>' for s, n in SECCIONES)
     canon = DOMINIO + ruta
     hoy = AHORA.astimezone(AR)
     dias = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
@@ -218,8 +217,8 @@ def pagina(titulo, desc, ruta, actual, lead, side, grid, rank, dol, tick):
 <meta property="og:title" content="{E(titulo)}"><meta property="og:description" content="{E(desc)}">
 <meta property="og:url" content="{canon}"><meta property="og:image" content="{DOMINIO}/assets/compartir.png">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@Paralelo34AR">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="{pref}assets/favicon-32.png">
+<link rel="apple-touch-icon" href="{pref}assets/apple-touch-icon.png">
 <meta name="theme-color" content="#0E1B2C">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
@@ -231,7 +230,7 @@ def pagina(titulo, desc, ruta, actual, lead, side, grid, rank, dol, tick):
  <div class="w">
   <div class="top"><span>{fecha_txt}</span><span>Buenos Aires · 34° Sur</span></div>
   <div class="bar">
-   <a href="/" aria-label="Paralelo 34, ir a la portada">{LOGO}</a>
+   <a href="{pref or './'}" aria-label="Paralelo 34, ir a la portada">{LOGO}</a>
    <a class="x" href="https://x.com/Paralelo34AR" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.2 2h3.4l-7.4 8.5L23 22h-6.8l-5.3-7-6.1 7H1.4l7.9-9.1L1 2h7l4.8 6.4L18.2 2Zm-1.2 18h1.9L7.1 4H5.1L17 20Z"/></svg><span>Seguinos</span></a>
   </div>
  </div>
@@ -308,7 +307,7 @@ def main():
         open(dest, "w", encoding="utf-8").write(contenido)
     escribir("/", pagina("Paralelo 34 – Noticias de Argentina y el mundo",
                          "Las noticias de Argentina y el mundo, claras y al momento: política, economía, sociedad, deportes y más.",
-                         "/", "", *armar(grupos, "", dol)))
+                         "/", "", "", *armar(grupos, "", dol)))
     rutas = ["/"]
     for s, nom in SECCIONES:
         ns = [g for g in grupos if g["sec"] == s]
@@ -317,7 +316,7 @@ def main():
             if not ns:
                 continue
         escribir(f"/{s}/", pagina(f"{nom} – Paralelo 34", f"Las últimas noticias de {nom.lower()} en Argentina y el mundo.",
-                                  f"/{s}/", s, *armar(ns, s, dol)))
+                                  f"/{s}/", s, "../", *armar(ns, s, dol)))
         rutas.append(f"/{s}/")
     hoy = AHORA.strftime("%Y-%m-%d")
     open(os.path.join(OUT, "sitemap.xml"), "w").write(
@@ -327,8 +326,8 @@ def main():
     open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {DOMINIO}/sitemap.xml\n")
     open(os.path.join(OUT, "404.html"), "w", encoding="utf-8").write(
         '<!DOCTYPE html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-        '<title>Página no encontrada – Paralelo 34</title><meta http-equiv="refresh" content="3;url=/"></head>'
-        '<body style="font-family:sans-serif;text-align:center;padding:60px">La página no existe. Te llevamos a la <a href="/">portada</a>.</body></html>')
+        f'<title>Página no encontrada – Paralelo 34</title><meta http-equiv="refresh" content="3;url={DOMINIO}/"></head>'
+        f'<body style="font-family:sans-serif;text-align:center;padding:60px">La página no existe. Te llevamos a la <a href="{DOMINIO}/">portada</a>.</body></html>')
     if os.path.exists(os.path.join(BASE, "CNAME")):
         shutil.copy(os.path.join(BASE, "CNAME"), OUT)
     open(os.path.join(OUT, "estado.json"), "w").write(json.dumps(
