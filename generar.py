@@ -21,8 +21,6 @@ AHORA = datetime.now(timezone.utc)
 MAX_HORAS = 36          # notas mas viejas no se muestran
 MIN_NOTAS = 25          # si hay menos, no se publica (se deja el sitio anterior)
 RESUMEN = 190           # largo maximo del resumen, en caracteres
-BANNERS_PORTADA = 2     # en la portada solo los primeros 2 banners; en las secciones van todos
-BANNERS_MOVIL = 1       # en celular, cuantos van despues de la nota principal
 
 SECCIONES = [  # slug, nombre
     ("politica", "Política"), ("economia", "Economía"), ("sociedad", "Sociedad"),
@@ -254,16 +252,22 @@ def encuadrar(grupos):
 # ---------------------------------------------------------------- banners
 EXT_IMG = (".jpg", ".jpeg", ".png", ".gif", ".webp")
 
+CARPETAS_BANNERS = [("", "todo"), ("portada", "portada"), ("secciones", "secciones")]
+
 def leer_banners():
-    """Carpeta banners/: cada imagen es un banner. banners.txt (opcional) dice
-    a donde lleva y hasta cuando:  archivo.jpg | https://sitio.com | 31/01/2027
-    Si una imagen no esta en banners.txt y su nombre parece un sitio
-    (ej. edesur.com.ar.jpg), lleva a ese sitio. Si no, se muestra sin link."""
-    carpeta = os.path.join(BASE, "banners")
-    if not os.path.isdir(carpeta):
+    """Banners segun la carpeta donde se suben:
+       banners/            -> en todo el sitio
+       banners/portada/    -> solo en la portada
+       banners/secciones/  -> solo en las secciones
+    banners.txt (opcional, en banners/) dice a donde lleva y hasta cuando:
+       archivo.jpg | https://sitio.com | 31/01/2027
+    Si una imagen no esta en banners.txt y su nombre parece un sitio (ej. edesur.com.ar.jpg),
+    lleva a ese sitio. Se ordenan por nombre de archivo (1-..., 2-...)."""
+    raiz = os.path.join(BASE, "banners")
+    if not os.path.isdir(raiz):
         return []
     datos = {}
-    txt = os.path.join(carpeta, "banners.txt")
+    txt = os.path.join(raiz, "banners.txt")
     if os.path.exists(txt):
         for linea in open(txt, encoding="utf-8", errors="ignore"):
             linea = linea.strip()
@@ -273,38 +277,43 @@ def leer_banners():
             datos[partes[0].lower()] = partes[1:]
     hoy = AHORA.astimezone(AR).date()
     lista = []
-    for f in sorted(os.listdir(carpeta)):
-        if not f.lower().endswith(EXT_IMG):
+    for sub, donde in CARPETAS_BANNERS:
+        carpeta = os.path.join(raiz, sub)
+        if not os.path.isdir(carpeta):
             continue
-        extra = datos.get(f.lower(), [])
-        link = next((x for x in extra if x.startswith("http") or re.match(r"^[a-z0-9-]+(\.[a-z0-9-]+)+(/.*)?$", x.lower())), "")
-        hasta = next((x for x in extra if re.match(r"^\d{1,2}/\d{1,2}/\d{2,4}$", x)), "")
-        if hasta:
-            d, m, a = hasta.split("/")
-            a = int(a) + (2000 if int(a) < 100 else 0)
-            try:
-                if datetime(a, int(m), int(d)).date() < hoy:
-                    print("Banner vencido, no se muestra:", f)
-                    continue
-            except ValueError:
-                print("Fecha mal escrita en banners.txt, se ignora:", hasta)
-        if not link:
-            nombre = re.sub(r"^\d+[-_ ]", "", os.path.splitext(f)[0])  # sin el numero de orden
-            if re.match(r"^[a-z0-9-]+(\.[a-z0-9-]+)+$", nombre.lower()):
-                link = nombre.lower()
-        if link and not link.startswith("http"):
-            link = "https://" + link
-        lista.append({"archivo": f, "link": link})
-    print(f"Banners: {len(lista)}")
+        for f in os.listdir(carpeta):
+            if not f.lower().endswith(EXT_IMG) or not os.path.isfile(os.path.join(carpeta, f)):
+                continue
+            extra = datos.get(f.lower(), [])
+            link = next((x for x in extra if x.startswith("http") or re.match(r"^[a-z0-9-]+(\.[a-z0-9-]+)+(/.*)?$", x.lower())), "")
+            hasta = next((x for x in extra if re.match(r"^\d{1,2}/\d{1,2}/\d{2,4}$", x)), "")
+            if hasta:
+                d, m, a = hasta.split("/")
+                a = int(a) + (2000 if int(a) < 100 else 0)
+                try:
+                    if datetime(a, int(m), int(d)).date() < hoy:
+                        print("Banner vencido, no se muestra:", f)
+                        continue
+                except ValueError:
+                    print("Fecha mal escrita en banners.txt, se ignora:", hasta)
+            if not link:
+                nombre = re.sub(r"^\d+[-_ ]", "", os.path.splitext(f)[0])  # sin el numero de orden
+                if re.match(r"^[a-z0-9-]+(\.[a-z0-9-]+)+$", nombre.lower()):
+                    link = nombre.lower()
+            if link and not link.startswith("http"):
+                link = "https://" + link
+            lista.append({"archivo": f, "ruta": (sub + "/" if sub else "") + f, "link": link, "donde": donde})
+    lista.sort(key=lambda b: b["archivo"].lower())
+    print("Banners:", ", ".join(f'{b["ruta"]} ({b["donde"]})' for b in lista) or "ninguno")
     return lista
 
-def banners_html(bs, pref, maximo=None):
-    bs = bs[:maximo] if maximo else bs
+def banners_html(bs, pref, actual):
+    bs = [b for b in bs if b["donde"] == "todo" or b["donde"] == ("secciones" if actual else "portada")]
     if not bs:
         return ""
     items = []
     for b in bs:
-        img = f'<img src="{pref}banners/{E(b["archivo"])}" alt="Publicidad" loading="lazy" width="300">'
+        img = f'<img src="{pref}banners/{E(b["ruta"])}" alt="Publicidad" loading="lazy" width="300">'
         items.append(f'<a href="{E(b["link"])}" target="_blank" rel="sponsored noopener">{img}</a>' if b["link"] else img)
     return '<div class="ads"><span class="adl">Publicidad</span>' + "".join(items) + "</div>"
 
@@ -344,8 +353,8 @@ BANNERS = []
 CSS = open(os.path.join(BASE, "estilo.css"), encoding="utf-8").read()
 
 def pagina(titulo, desc, ruta, actual, pref, lead, side, grid, rank, dol, tick):
-    ads = banners_html(BANNERS, pref, None if actual else BANNERS_PORTADA)
-    ads_movil = banners_html(BANNERS, pref, BANNERS_MOVIL if not actual else 2)
+    ads = banners_html(BANNERS, pref, actual)
+    ads_movil = ads
     nav = "".join(f'<a href="{pref}{s}{"/" if s else ""}"{" aria-current=\"page\"" if s == actual else ""}>{n}</a>'
                   for s, n in [("", "Portada")] + SECCIONES).replace('href=""', 'href="./"')
     fnav = "".join(f'<a href="{pref}{s}{"/" if s else ""}">{n}</a>' for s, n in SECCIONES)
@@ -472,9 +481,10 @@ def main():
     shutil.copytree(os.path.join(BASE, "assets"), os.path.join(OUT, "assets"),
                     ignore=shutil.ignore_patterns("*.svgfrag"))
     if BANNERS:
-        os.makedirs(os.path.join(OUT, "banners"))
         for b in BANNERS:
-            shutil.copy(os.path.join(BASE, "banners", b["archivo"]), os.path.join(OUT, "banners", b["archivo"]))
+            dest = os.path.join(OUT, "banners", b["ruta"])
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            shutil.copy(os.path.join(BASE, "banners", b["ruta"]), dest)
     def escribir(ruta, contenido):
         dest = os.path.join(OUT, ruta.strip("/"), "index.html") if ruta != "/" else os.path.join(OUT, "index.html")
         os.makedirs(os.path.dirname(dest), exist_ok=True)
