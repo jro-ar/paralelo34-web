@@ -21,6 +21,8 @@ AHORA = datetime.now(timezone.utc)
 MAX_HORAS = 36          # notas mas viejas no se muestran
 MIN_NOTAS = 25          # si hay menos, no se publica (se deja el sitio anterior)
 RESUMEN = 190           # largo maximo del resumen, en caracteres
+BANNERS_PORTADA = 2     # en la portada solo los primeros 2 banners; en las secciones van todos
+BANNERS_MOVIL = 1       # en celular, cuantos van despues de la nota principal
 
 SECCIONES = [  # slug, nombre
     ("politica", "Política"), ("economia", "Economía"), ("sociedad", "Sociedad"),
@@ -176,6 +178,79 @@ def dolar():
         filas.append((nom, f(d.get("compra")), f(d.get("venta"))))
     return filas or None
 
+# ---------------------------------------------------------------- encuadre de fotos
+import threading
+_HILO = threading.local()
+_XML = "haarcascade_frontalface_default.xml"
+
+def _ruta_cascada():
+    """Archivo del detector de caras: el que trae OpenCV o, si falta, una copia bajada una vez."""
+    import cv2
+    ruta = os.path.join(getattr(getattr(cv2, "data", None), "haarcascades", "") or "", _XML)
+    if os.path.exists(ruta):
+        return ruta
+    ruta = os.path.join("/tmp", _XML)
+    if not os.path.exists(ruta):
+        open(ruta, "wb").write(bajar("https://raw.githubusercontent.com/opencv/opencv/4.x/data/haarcascades/" + _XML))
+    return ruta
+
+def _cascada():
+    import cv2
+    if not hasattr(_HILO, "cas"):
+        _HILO.cas = cv2.CascadeClassifier(RUTA_CASCADA)
+    return _HILO.cas
+
+RUTA_CASCADA = None
+
+def _encuadre_una(url):
+    """Devuelve 'x% y%' para centrar las caras de la foto en el recuadro (como Datapolitica:
+    deteccion de caras de OpenCV, no reconoce a nadie). Si no hay caras o falla, None."""
+    try:
+        import cv2, numpy as np
+        data = bajar(url, intentos=1)
+        arr = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_GRAYSCALE)
+        if arr is None:
+            return None
+        h, w = arr.shape
+        esc = 640 / max(w, h)
+        if esc < 1:
+            arr = cv2.resize(arr, (int(w * esc), int(h * esc)))
+            h, w = arr.shape
+        cas = _cascada()
+        if cas.empty():
+            return None
+        m = max(20, int(min(w, h) * 0.06))
+        caras = cas.detectMultiScale(arr, scaleFactor=1.1, minNeighbors=6, minSize=(m, m))
+        if len(caras) == 0:
+            return None
+        mayor = max(c[2] for c in caras)
+        caras = [c for c in caras if c[2] >= mayor * 0.4]
+        x0 = min(c[0] for c in caras); x1 = max(c[0] + c[2] for c in caras)
+        y0 = min(c[1] for c in caras); y1 = max(c[1] + c[3] for c in caras)
+        cx = (x0 + x1) / 2 / w * 100
+        cy = (y0 + y1) / 2 / h * 100
+        return f"{min(max(cx, 0), 100):.0f}% {min(max(cy, 0), 100):.0f}%"
+    except Exception:
+        return None
+
+def encuadrar(grupos):
+    global RUTA_CASCADA
+    try:
+        import cv2  # noqa
+        RUTA_CASCADA = _ruta_cascada()
+    except Exception as e:
+        print("Encuadre: sin detector de caras, se usa el encuadre comun:", e)
+        return
+    from concurrent.futures import ThreadPoolExecutor
+    urls = sorted({g["img"] for g in grupos if g.get("img")})
+    t = time.time()
+    with ThreadPoolExecutor(16) as ex:
+        pos = dict(zip(urls, ex.map(_encuadre_una, urls)))
+    for g in grupos:
+        if g.get("img") and pos.get(g["img"]):
+            g["pos"] = pos[g["img"]]
+    print(f"Encuadre: {sum(1 for v in pos.values() if v)} de {len(urls)} fotos con caras centradas ({time.time()-t:.0f}s)")
+
 # ---------------------------------------------------------------- banners
 EXT_IMG = (".jpg", ".jpeg", ".png", ".gif", ".webp")
 
@@ -214,7 +289,7 @@ def leer_banners():
             except ValueError:
                 print("Fecha mal escrita en banners.txt, se ignora:", hasta)
         if not link:
-            nombre = os.path.splitext(f)[0]
+            nombre = re.sub(r"^\d+[-_ ]", "", os.path.splitext(f)[0])  # sin el numero de orden
             if re.match(r"^[a-z0-9-]+(\.[a-z0-9-]+)+$", nombre.lower()):
                 link = nombre.lower()
         if link and not link.startswith("http"):
@@ -223,7 +298,8 @@ def leer_banners():
     print(f"Banners: {len(lista)}")
     return lista
 
-def banners_html(bs, pref):
+def banners_html(bs, pref, maximo=None):
+    bs = bs[:maximo] if maximo else bs
     if not bs:
         return ""
     items = []
@@ -243,7 +319,8 @@ def ilustracion(n, i):
     img = ""
     if n.get("img"):
         carga = "eager" if i == 0 else "lazy"
-        img = (f'<img src="{E(n["img"])}" alt="" loading="{carga}" decoding="async" '
+        pos = f' style="object-position:{n["pos"]}"' if n.get("pos") else ""
+        img = (f'<img src="{E(n["img"])}" alt="" loading="{carga}" decoding="async"{pos} '
                f'referrerpolicy="no-referrer" onerror="this.remove()">')
     y = 55 + (i * 7) % 25
     x = 30 + (i * 23) % 100
@@ -267,7 +344,8 @@ BANNERS = []
 CSS = open(os.path.join(BASE, "estilo.css"), encoding="utf-8").read()
 
 def pagina(titulo, desc, ruta, actual, pref, lead, side, grid, rank, dol, tick):
-    ads = banners_html(BANNERS, pref)
+    ads = banners_html(BANNERS, pref, None if actual else BANNERS_PORTADA)
+    ads_movil = banners_html(BANNERS, pref, BANNERS_MOVIL if not actual else 2)
     nav = "".join(f'<a href="{pref}{s}{"/" if s else ""}"{" aria-current=\"page\"" if s == actual else ""}>{n}</a>'
                   for s, n in [("", "Portada")] + SECCIONES).replace('href=""', 'href="./"')
     fnav = "".join(f'<a href="{pref}{s}{"/" if s else ""}">{n}</a>' for s, n in SECCIONES)
@@ -327,7 +405,7 @@ def pagina(titulo, desc, ruta, actual, pref, lead, side, grid, rank, dol, tick):
 <main class="w">
  <p class="note">Resumen de lo que publican los medios argentinos. Cada nota abre en su fuente original.</p>
  <section class="hero">{lead_html}<div class="side">{side_html}</div></section>
- {ads.replace('class="ads"', 'class="ads movil"', 1) if ads else ""}
+ {ads_movil.replace('class="ads"', 'class="ads movil"', 1) if ads_movil else ""}
  <div class="cols">
   <section><h2 class="sec">{"Lo último" if not actual else NOMBRE[actual]}</h2><div class="grid">{grid_html}</div></section>
   <aside>
@@ -385,6 +463,7 @@ def main():
     if len(grupos) < MIN_NOTAS:
         print("Muy pocas notas: no se publica para no romper el sitio.")
         sys.exit(1)
+    encuadrar(grupos)
     dol = dolar()
     global BANNERS
     BANNERS = leer_banners()
