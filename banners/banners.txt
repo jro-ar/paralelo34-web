@@ -4,3 +4,4 @@
 # La fecha es opcional: ese día el banner deja de aparecer solo.
 # Las líneas que empiezan con # no cuentan.
 
+prueba_12_2026.jpg | https://x.com/Paralelo34AR | 22/12/2026
