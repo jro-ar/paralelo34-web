@@ -112,6 +112,52 @@ def escribir(page, texto):
             page.keyboard.press("Shift+Enter")
 
 
+def cerrar_carteles(page):
+    """Cierra avisos que X muestra a cuentas nuevas (cookies, bienvenida, notificaciones)."""
+    for sel in ('button:has-text("Rechazar cookies no esenciales")', 'button:has-text("Refuse non-essential cookies")',
+                '[data-testid="app-bar-close"]', '[aria-label="Cerrar"]', '[aria-label="Close"]',
+                'button:has-text("Ahora no")', 'button:has-text("Not now")', '[data-testid="xMigrationBottomBar"] button'):
+        try:
+            for el in page.query_selector_all(sel)[:2]:
+                if el.is_visible():
+                    el.click(timeout=3000)
+                    time.sleep(0.8)
+        except Exception:
+            pass
+
+
+def ventana_abierta(page):
+    return "compose" in page.url and page.query_selector('[data-testid="tweetTextarea_0"]') is not None
+
+
+def publicar(page):
+    """Aprieta Publicar. Si algo lo tapa, prueba otras formas, sin repetir si ya salió."""
+    for modo in ("normal", "forzado", "teclado"):
+        try:
+            if modo == "teclado":
+                page.click('[data-testid="tweetTextarea_0"]', force=True, timeout=5000)
+                page.keyboard.press("Control+Enter")
+            else:
+                page.wait_for_selector('[data-testid="tweetButton"]', timeout=10000).click(force=(modo == "forzado"), timeout=10000)
+        except Exception as e:
+            print(f"  publicar ({modo}): {str(e)[:80]}")
+        for _ in range(8):
+            time.sleep(1.5)
+            if not ventana_abierta(page):
+                return True
+    return False
+
+
+def que_tapa(page):
+    """Para el aviso de error: qué carteles de X había en pantalla (solo sus nombres técnicos)."""
+    try:
+        ids = page.eval_on_selector_all('#layers [data-testid], [role="dialog"] [data-testid]',
+                                        "els => [...new Set(els.map(e => e.dataset.testid))].slice(0, 25)")
+        return " | carteles en pantalla: " + ", ".join(ids)
+    except Exception:
+        return ""
+
+
 def postear(texto, foto, respuesta):
     from playwright.sync_api import sync_playwright
     token, ct0 = os.environ.get("PARALELO_X_AUTH_TOKEN", ""), os.environ.get("PARALELO_X_CT0", "")
@@ -130,7 +176,8 @@ def postear(texto, foto, respuesta):
         page = ctx.new_page()
         try:
             page.goto("https://x.com/home", wait_until="domcontentloaded", timeout=60000)
-            time.sleep(4)
+            time.sleep(5)
+            cerrar_carteles(page)
             if "login" in page.url.lower() or "/flow" in page.url.lower():
                 error("La sesión de X venció: hay que renovar PARALELO_X_AUTH_TOKEN y PARALELO_X_CT0 en GitHub.")
                 return False
@@ -139,6 +186,7 @@ def postear(texto, foto, respuesta):
                 try:
                     page.goto("https://x.com/compose/tweet", wait_until="domcontentloaded", timeout=45000)
                     time.sleep(3)
+                    cerrar_carteles(page)
                     caja = page.wait_for_selector('[data-testid="tweetTextarea_0"]', timeout=30000)
                     try:
                         caja.click(timeout=10000)
@@ -171,19 +219,14 @@ def postear(texto, foto, respuesta):
                     time.sleep(4)
                 except Exception as e:
                     print(f"  (no se pudo sumar el link en el hilo: {str(e)[:100]})")
-            boton = page.wait_for_selector('[data-testid="tweetButton"]', timeout=10000)
-            boton.click()
-            time.sleep(6)
-            # Confirmación: la ventana del tuit se cierra al publicar
-            if page.query_selector('[data-testid="tweetTextarea_0"]') and "compose" in page.url:
-                time.sleep(5)
-                if page.query_selector('[data-testid="tweetTextarea_0"]') and "compose" in page.url:
-                    error("X no confirmó la publicación del tuit (la ventana quedó abierta).")
-                    return False
+            cerrar_carteles(page)
+            if not publicar(page):
+                error("X no confirmó la publicación del tuit (la ventana quedó abierta)." + que_tapa(page))
+                return False
             print("✓ Tuit publicado")
             return True
         except Exception as e:
-            error(f"Error al publicar en X: {str(e)[:200]}")
+            error(f"Error al publicar en X: {str(e)[:200]}" + que_tapa(page))
             return False
         finally:
             nav.close()
