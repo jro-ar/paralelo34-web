@@ -25,6 +25,7 @@ ERROR = os.path.join(BASE, "x_error.txt")
 DOMINIO = "https://paralelo34.com.ar"
 USUARIO = "Paralelo34AR"
 MAX_DIA = 8
+MINUTOS_ENTRE_TUITS = 75   # repartidos en el día, no todos juntos
 HORAS = (8, 23)
 VENTANA_H = 12
 
@@ -56,6 +57,12 @@ def elegir():
     if hechos_hoy >= MAX_DIA:
         print(f"Ya se tuitearon {hechos_hoy} notas hoy (máximo {MAX_DIA}).")
         return None
+    hechos = [x for x in est.get("tuits", []) if x.get("ts")]
+    if hechos:
+        ultimo = max(datetime.fromisoformat(x["ts"]) for x in hechos)
+        if AHORA - ultimo < timedelta(minutes=MINUTOS_ENTRE_TUITS):
+            print(f"El último tuit fue hace menos de {MINUTOS_ENTRE_TUITS} minutos.")
+            return None
     ya = {x["id"] for x in est.get("tuits", [])}
     cands = []
     for r in glob.glob(os.path.join(CARPETA, "2*.json")):
