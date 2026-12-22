@@ -438,7 +438,7 @@ def documento(titulo, desc, ruta, actual, pref, tick_html, cuerpo, ld, og_img=""
 </main>
 <footer>
  <div class="w">
-  <div>{LOGO}<p style="margin:0">Noticias de Argentina y el mundo, desde el paralelo 34 sur. Lo que pasa, claro y al momento.</p></div>
+  <div>{LOGO}<p style="margin:0">Las noticias que cruzan el país. Notas propias, datos verificados, títulos claros.</p></div>
   <div><h4>Secciones</h4>{fnav}</div>
   <div><h4>Paralelo 34</h4><a href="mailto:paralelo34ar@gmail.com">paralelo34ar@gmail.com</a><a href="https://x.com/Paralelo34AR" target="_blank" rel="noopener">X: @Paralelo34AR</a></div>
  </div>
@@ -577,8 +577,8 @@ def main():
         dest = os.path.join(OUT, ruta.strip("/"), "index.html") if ruta != "/" else os.path.join(OUT, "index.html")
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         open(dest, "w", encoding="utf-8").write(contenido)
-    escribir("/", pagina("Paralelo 34 – Noticias de Argentina y el mundo",
-                         "Las noticias de Argentina y el mundo, claras y al momento: política, economía, sociedad, deportes y más.",
+    escribir("/", pagina("Paralelo 34 – Las noticias que cruzan el país",
+                         "Paralelo 34. Las noticias que cruzan el país: política, economía, sociedad, policiales, deportes y más. Notas propias y datos verificados.",
                          "/", "", "", *armar(grupos, "", dol)))
     rutas = [("/", AHORA)]
     for s, nom in SECCIONES:
