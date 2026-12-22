@@ -2,9 +2,10 @@
 # Dónde aparece cada banner: depende de la carpeta donde se sube.
 #   banners/            -> en todo el sitio
 #   banners/portada/    -> solo en la portada
-#   banners/secciones/  -> solo en las secciones
-# Para que un banner lleve a una página, escribí una línea así (archivo | link | hasta cuándo):
-#   edesur_12_2026.jpg | https://www.edesur.com.ar | 31/01/2027
-# La fecha es opcional: ese día el banner deja de aparecer solo.
+#   banners/secciones/  -> solo en las secciones y las notas
+# Todo va en el NOMBRE de la imagen (orden, sitio del anunciante y fecha de baja):
+#   1-edesur.com.ar_hasta_31-01-2027.jpg
+#   -> sale primero, lleva a edesur.com.ar y desaparece solo después del 31/01/2027.
+# (Opcional, solo si hace falta un link a una página exacta) una línea así: archivo | link | fecha
+#   1-edesur.com.ar_hasta_31-01-2027.jpg | https://www.edesur.com.ar/promo | 31/01/2027
 # Las líneas que empiezan con # no cuentan.
-

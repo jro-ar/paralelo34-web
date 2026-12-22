@@ -287,6 +287,12 @@ def leer_banners():
             if not f.lower().endswith(EXT_IMG) or not os.path.isfile(os.path.join(carpeta, f)):
                 continue
             extra = datos.get(f.lower(), [])
+            # Lo simple: todo en el nombre de la imagen -> 1-edesur.com.ar_hasta_31-01-2027.jpg
+            base_n = os.path.splitext(f)[0]
+            m_h = re.search(r"[_ -]+hasta[_ -]+(\d{1,2})[-_.](\d{1,2})[-_.](\d{2,4})", base_n, re.I)
+            if m_h and not any(re.match(r"^\d{1,2}/\d{1,2}/\d{2,4}$", x) for x in extra):
+                extra = extra + [f"{m_h.group(1)}/{m_h.group(2)}/{m_h.group(3)}"]
+                base_n = base_n[:m_h.start()]
             link = next((x for x in extra if x.startswith("http") or re.match(r"^[a-z0-9-]+(\.[a-z0-9-]+)+(/.*)?$", x.lower())), "")
             hasta = next((x for x in extra if re.match(r"^\d{1,2}/\d{1,2}/\d{2,4}$", x)), "")
             if hasta:
@@ -299,7 +305,7 @@ def leer_banners():
                 except ValueError:
                     print("Fecha mal escrita en banners.txt, se ignora:", hasta)
             if not link:
-                nombre = re.sub(r"^\d+[-_ ]", "", os.path.splitext(f)[0])  # sin el numero de orden
+                nombre = re.sub(r"^\d+[-_ ]", "", base_n)  # sin el numero de orden
                 if re.match(r"^[a-z0-9-]+(\.[a-z0-9-]+)+$", nombre.lower()):
                     link = nombre.lower()
             if link and not link.startswith("http"):
