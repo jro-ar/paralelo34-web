@@ -37,7 +37,8 @@ PALABRAS_MALAS = set("""de del la el los las un una unos unas y o a en que con p
 sobre tras al ni su sus mi mis tu tus nuestro nuestra nuestros nuestras este esta estos estas ese esa esos esas aquel
 aquella se no si propio propia propios propias mismo misma mismos mismas nuevo nueva nuevos nuevas gran grande grandes
 primer primera primeros primeras último última últimos últimas mayor menor peor mejor otro otra otros otras cada todo
-toda todos todas cierto cierta ciertos ciertas algún alguna algunos algunas ningún ninguna""".split())
+toda todos todas cierto cierta ciertos ciertas algún alguna algunos algunas ningún ninguna entre sin desde contra
+según durante mediante como cuando donde muy más menos""".split())
 
 # ---------------------------------------------------------------- estado y gasto
 def leer_json(ruta, defecto):
@@ -234,6 +235,8 @@ REGLAS ESTRICTAS:
 - BAJADA: MÁXIMO {lim_b} caracteres. Frase completa, distinta a la del original. Suma el dato más importante
   que no está en el título (una cifra, quién, dónde o desde cuándo).
 - TEXTO: mínimo {MIN_PALABRAS} palabras, varios párrafos separados por una línea en blanco, conserva todos los datos.
+- LUGAR Y MONEDA: si el hecho ocurre fuera de Argentina, el título o la bajada tienen que decir el país.
+  Si un monto no está en pesos argentinos, aclarar la moneda (dólares, euros, etc.).
 - No copies frases textuales del original. No menciones medios de comunicación ni periodistas del medio.
 - ESTILO (la nota NO puede parecer escrita por una IA; tiene que sonar a un redactor de diario argentino):
   * Primer párrafo: el hecho concreto (quién, qué, cuándo, dónde) en una o dos oraciones, sin introducciones.
@@ -315,9 +318,10 @@ sustantivo o verbo. Conservá nombre y apellido si los tiene. No agregues datos.
 TÍTULO: {titulo}""", 120).strip().strip('"“”«»')
         titulo = cortar_texto(corto, MAX_TITULO)
     if len(bajada) > MAX_BAJADA:
-        bajada = cortar_texto(bajada, MAX_BAJADA)
-        if not bajada.endswith("."):
-            bajada = bajada.rstrip(",;:") + "."
+        bajada = ia(f"""Reescribí esta bajada con MÁXIMO {MAX_BAJADA - 15} caracteres. Una o dos oraciones completas,
+terminadas en punto. Conservá los datos más importantes. No agregues datos. Respondé SOLO con la bajada.
+
+BAJADA: {bajada}""", 200).strip().strip('"“”«»')
     titulo = conjunciones(marcas_ia(titulo)).rstrip(".")
     bajada = conjunciones(marcas_ia(bajada))
     texto = conjunciones(marcas_ia(texto))
@@ -325,8 +329,9 @@ TÍTULO: {titulo}""", 120).strip().strip('"“”«»')
     # Controles finales sin IA: si algo falla, la nota no se publica
     if not titulo_completo(titulo) or len(titulo) > MAX_TITULO or len(titulo) < 20:
         raise Exception(f"título inválido: {titulo!r}")
-    if len(bajada) > MAX_BAJADA or len(bajada) < 40:
-        raise Exception("bajada inválida")
+    ult = bajada.rstrip(".").rsplit(" ", 1)[-1].lower()
+    if len(bajada) > MAX_BAJADA or len(bajada) < 40 or not bajada.endswith(".") or ult in PALABRAS_MALAS:
+        raise Exception(f"bajada inválida: {bajada!r}")
     if len(texto.split()) < MIN_PALABRAS * 0.85:
         raise Exception(f"texto corto ({len(texto.split())} palabras)")
     m = nombra_medio(f"{titulo}\n{bajada}\n{texto}")
@@ -472,6 +477,9 @@ def main():
                     continue
                 while elegidos[s]:
                     g = elegidos[s].pop(0)
+                    ya = [G.palabras(t) for n in nuevas for t in [n["titulo"]] + n["titulos_fuente"]]
+                    if ya_cubierto(g, nuevas, ya):
+                        continue
                     print(f"[{s}] {g['titulo'][:90]}  ({len(g['medios'])} medios)")
                     try:
                         n = redactar_tema(g)
