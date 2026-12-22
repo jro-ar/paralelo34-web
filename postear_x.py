@@ -44,6 +44,9 @@ def error(motivo):
 def elegir():
     """Devuelve la nota a tuitear ahora, o None."""
     est = leer(ESTADO, {})
+    if est.get("pausado"):
+        print("Publicación en X en pausa:", est.get("motivo", ""))
+        return None
     hoy = AHORA.astimezone(AR)
     if not (HORAS[0] <= hoy.hour < HORAS[1]):
         print(f"Fuera de horario ({hoy:%H:%M}).")
