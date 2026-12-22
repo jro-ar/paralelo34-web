@@ -1,0 +1,92 @@
+name: Postear en X - Paralelo 34
+
+on:
+  workflow_run:            # después de cada actualización del sitio (cada 30 min)
+    workflows: ["Actualizar Paralelo 34"]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: x-posts
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  tuitear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Ver si hay una nota para tuitear
+        id: ver
+        env:
+          CLAVE: ${{ secrets.PARALELO_X_AUTH_TOKEN }}
+        run: |
+          if [ -z "$CLAVE" ]; then echo "Todavía no están las claves de X en GitHub."; echo "hay=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          python3 -c "import postear_x as x, os; n = x.elegir(); open(os.environ['GITHUB_OUTPUT'], 'a').write('hay=' + ('si' if n else 'no') + '\n')"
+      - name: Instalar navegador
+        if: steps.ver.outputs.hay == 'si'
+        run: |
+          pip install --quiet playwright requests
+          playwright install --with-deps chromium > /dev/null
+      - name: Tuitear
+        if: steps.ver.outputs.hay == 'si'
+        env:
+          PARALELO_X_AUTH_TOKEN: ${{ secrets.PARALELO_X_AUTH_TOKEN }}
+          PARALELO_X_CT0: ${{ secrets.PARALELO_X_CT0 }}
+        run: python postear_x.py
+      - name: Guardar lo tuiteado
+        if: always() && hashFiles('x_result.json') != ''
+        run: |
+          git config user.name "Paralelo 34"
+          git config user.email "paralelo34ar@gmail.com"
+          cp x_result.json /tmp/x_result.json
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python3 - <<'PY'
+          import json
+          r = json.load(open("/tmp/x_result.json", encoding="utf-8"))
+          try:
+              est = json.load(open("notas/_x.json", encoding="utf-8"))
+          except Exception:
+              est = {}
+          t = est.setdefault("tuits", [])
+          if r["id"] not in {x["id"] for x in t}:
+              t.append(r)
+          est["tuits"] = t[-300:]
+          json.dump(est, open("notas/_x.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          PY
+            git add notas/_x.json
+            git diff --cached --quiet && exit 0
+            git commit -q -m "Tuit guardado [skip ci]"
+            git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
+      - name: Aviso si X no pudo publicar
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          MOTIVO="Ver el registro de la corrida."
+          [ -f x_error.txt ] && MOTIVO="$(cat x_error.txt)"
+          TITULO="ALERTA: X no está publicando (Paralelo 34)"
+          N=$(gh issue list --state open --search "\"$TITULO\" in:title" --json number --jq '.[0].number' || true)
+          CUERPO="Motivo: ${MOTIVO}  Corrida: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          if [ -n "$N" ]; then gh issue comment "$N" --body "$CUERPO"; else gh issue create --title "$TITULO" --body "$CUERPO"; fi
+      - name: Cerrar el aviso si X volvió a publicar
+        if: success() && steps.ver.outputs.hay == 'si'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for N in $(gh issue list --state open --search "\"ALERTA: X no está publicando (Paralelo 34)\" in:title" --json number --jq '.[].number'); do
+            gh issue close "$N" --comment "X volvió a publicar bien."
+          done
