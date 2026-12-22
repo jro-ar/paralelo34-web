@@ -275,7 +275,8 @@ def main():
         json.dump(est_res, open(RESULTADO, "w", encoding="utf-8"), ensure_ascii=False)
         return
     texto = componer(n)
-    respuesta = "Nota completa en Paralelo 34:\n" + url
+    # Link con marca para medir en Analytics cuántas visitas trae cada tuit
+    respuesta = "Nota completa en Paralelo 34:\n" + url + f"?utm_source=x&utm_medium=social&utm_campaign={n['id']}"
     print(f"Tuit:\n{texto}\n---\n{respuesta}")
     if not postear(texto, foto, respuesta):
         sys.exit(1)
