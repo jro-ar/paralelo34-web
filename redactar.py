@@ -345,6 +345,85 @@ BAJADA: {bajada}""", 200).strip().strip('"“”«»')
         raise Exception("datos que no están en el original: " + ", ".join(prob))
     return titulo, bajada, texto
 
+# ---------------------------------------------------------------- revisión final antes de publicar
+def revision_editor(titulo, bajada, texto, sec):
+    """Último control, como el editor de un diario: que el título se entienda solo, que diga dónde pasó
+    si es afuera, que la bajada esté completa y que la sección sea la correcta. Devuelve (titulo, bajada, sec)."""
+    secciones = ", ".join(s for s, _ in G.SECCIONES)
+    crudo = ia(f"""Sos el editor jefe de un diario argentino. Antes de publicar, revisá el TÍTULO, la BAJADA y la SECCIÓN
+de esta nota. Corregí solo si hace falta:
+- El título se tiene que entender solo, a la primera lectura, por un lector argentino: quién y qué pasó.
+  Nada ambiguo, nada a medias, nada que pueda confundirse con otro lugar o persona.
+- Si el hecho ocurre fuera de Argentina, el título o la bajada tienen que decir el país.
+- Título de MÁXIMO {MAX_TITULO} caracteres, terminado en sustantivo o verbo. Bajada de MÁXIMO {MAX_BAJADA} caracteres,
+  oraciones completas terminadas en punto.
+- Usá SOLO datos que estén en el texto. No agregues nada.
+- Sección correcta, una de estas: {secciones}.
+
+Respondé EXACTAMENTE con este formato:
+<veredicto>OK o CORREGIDO</veredicto>
+<titulo>título</titulo>
+<bajada>bajada</bajada>
+<seccion>sección</seccion>
+
+SECCIÓN ACTUAL: {sec}
+TÍTULO: {titulo}
+BAJADA: {bajada}
+TEXTO:
+{texto[:3500]}""", 600)
+    t, b, sc = etiqueta("titulo", crudo), etiqueta("bajada", crudo), etiqueta("seccion", crudo).strip().lower()
+    sc = sin_tildes(sc)
+    if not t or not b:
+        raise Exception("la revisión final no respondió bien")
+    if sc not in G.NOMBRE:
+        sc = sec
+    return conjunciones(marcas_ia(t)).rstrip("."), conjunciones(marcas_ia(b)), sc
+
+def foto_sirve(url, titulo):
+    """Descarta fotos con logo o marca de agua de un medio, o que no tienen que ver con la nota (como Datapolítica)."""
+    if not url:
+        return False
+    try:
+        crudo = ia_imagen(url, f"""Mirá esta foto, que va a ilustrar una nota titulada: "{titulo}".
+Respondé con UNA sola palabra:
+- MARCA si tiene logo, marca de agua o texto de un medio de comunicación (por ejemplo Infobae, Clarín, TN, Perfil) encima,
+  o si es una placa con mucho texto, un gráfico o una captura de pantalla.
+- NO si no tiene nada que ver con el tema de la nota.
+- OK en cualquier otro caso.""")
+        return "MARCA" not in crudo.upper() and not crudo.strip().upper().startswith("NO")
+    except TopeAlcanzado:
+        raise
+    except Exception as e:
+        print(f"   foto: no se pudo revisar ({e}); se deja")
+        return True
+
+def ia_imagen(url, pregunta):
+    if ESTADO_D["gasto"] >= TOPE_DIARIO:
+        raise TopeAlcanzado()
+    r = CLIENTE.messages.create(model=MODELO, max_tokens=5, messages=[{"role": "user", "content": [
+        {"type": "image", "source": {"type": "url", "url": url}}, {"type": "text", "text": pregunta}]}])
+    ESTADO_D["gasto"] = round(ESTADO_D["gasto"] + r.usage.input_tokens * PRECIO_ENTRADA + r.usage.output_tokens * PRECIO_SALIDA, 5)
+    return r.content[0].text
+
+def controles(titulo, bajada, texto, fuentes_todo, titulos_fuente):
+    """Controles sin IA. Si algo falla, la nota no se publica."""
+    if not titulo_completo(titulo) or len(titulo) > MAX_TITULO or len(titulo) < 20:
+        raise Exception(f"título inválido: {titulo!r}")
+    ult = bajada.rstrip(".").rsplit(" ", 1)[-1].lower()
+    if len(bajada) > MAX_BAJADA or len(bajada) < 40 or not bajada.endswith(".") or ult in PALABRAS_MALAS:
+        raise Exception(f"bajada inválida: {bajada!r}")
+    if len(texto.split()) < MIN_PALABRAS * 0.85:
+        raise Exception(f"texto corto ({len(texto.split())} palabras)")
+    m = nombra_medio(f"{titulo}\n{bajada}\n{texto}")
+    if m:
+        raise Exception(f"menciona al medio {m}")
+    for tf in titulos_fuente:
+        if sin_tildes(titulo) == sin_tildes(tf):
+            raise Exception("título igual al original")
+    prob = datos_inventados(fuentes_todo, f"{titulo}\n{bajada}\n{texto}")
+    if prob:
+        raise Exception("datos que no están en el original: " + ", ".join(prob))
+
 # ---------------------------------------------------------------- elección de temas
 def slug(t):
     t = sin_tildes(t)
@@ -427,9 +506,23 @@ def redactar_tema(g):
     if not fuentes:
         raise Exception("no se pudo leer ninguna nota original completa")
     titulo, bajada, texto = reescribir(fuentes)
+    sec = g["sec"]
+    t2, b2, sec = revision_editor(titulo, bajada, texto, sec)
+    original_todo = "\n\n".join(f"{f['titulo']}\n{f['bajada']}\n{f['texto']}" for f in fuentes)
+    try:
+        controles(t2, b2, texto, original_todo, [n["titulo"] for n in g["todas"]])
+        if (t2, b2) != (titulo, bajada):
+            print(f"   editor: {titulo!r} -> {t2!r}")
+        titulo, bajada = t2, b2
+    except Exception as e:
+        print(f"   editor: la corrección no pasó los controles ({e}); queda la versión verificada")
+    if foto and not foto_sirve(foto, titulo):
+        print("   foto descartada (marca de un medio o no corresponde); se busca otra")
+        otras = [n.get("img") for n in g["todas"] if n.get("img") and n.get("img") != foto]
+        foto = next((u for u in otras if foto_sirve(u, titulo)), "")
     ident = AHORA.astimezone(AR).strftime("%Y%m%d%H%M") + "-" + hashlib.md5(g["link"].encode()).hexdigest()[:4]
     return {
-        "id": ident, "slug": f"{slug(titulo)}-{ident[-4:]}", "sec": g["sec"],
+        "id": ident, "slug": f"{slug(titulo)}-{ident[-4:]}", "sec": sec,
         "titulo": titulo, "bajada": bajada,
         "parrafos": [p.strip() for p in re.split(r"\n\s*\n|\n", texto) if p.strip()],
         "img": foto, "pos": "", "fecha": AHORA.isoformat(),
