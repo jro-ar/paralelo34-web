@@ -59,6 +59,9 @@ jobs:
           except Exception:
               est = {}
           t = est.setdefault("tuits", [])
+          seg = r.pop("seguidores", None)
+          if seg:
+              est.setdefault("seguidores", {})[r["dia"]] = seg
           if r["id"] not in {x["id"] for x in t}:
               t.append(r)
           est["tuits"] = t[-300:]

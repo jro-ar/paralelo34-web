@@ -249,12 +249,32 @@ def postear(texto, foto, respuesta):
                 error("X no confirmó la publicación del tuit (la ventana quedó abierta)." + que_tapa(page))
                 return False
             print("✓ Tuit publicado")
+            SEGUIDORES["n"] = leer_seguidores(page)
             return True
         except Exception as e:
             error(f"Error al publicar en X: {str(e)[:200]}" + que_tapa(page))
             return False
         finally:
             nav.close()
+
+
+SEGUIDORES = {"n": None}
+
+
+def leer_seguidores(page):
+    """Número de seguidores de la cuenta, para el informe semanal. Si no se puede leer, None."""
+    try:
+        page.goto(f"https://x.com/{USUARIO}", wait_until="domcontentloaded", timeout=45000)
+        el = page.wait_for_selector('a[href$="/verified_followers"], a[href$="/followers"]', timeout=20000)
+        txt = (el.inner_text() or "").lower().replace("\xa0", " ")
+        m = re.search(r"([\d.,]+)\s*(mil|k|m)?", txt)
+        if m and not m.group(2):
+            n = int(re.sub(r"[.,]", "", m.group(1)))
+            print(f"Seguidores: {n}")
+            return n
+    except Exception as e:
+        print(f"(no se pudieron leer los seguidores: {str(e)[:80]})")
+    return None
 
 
 def main():
@@ -281,7 +301,7 @@ def main():
     if not postear(texto, foto, respuesta):
         sys.exit(1)
     json.dump({"id": n["id"], "dia": AHORA.astimezone(AR).strftime("%Y-%m-%d"), "url": url,
-               "ts": AHORA.isoformat(timespec="seconds")}, open(RESULTADO, "w", encoding="utf-8"), ensure_ascii=False)
+               "ts": AHORA.isoformat(timespec="seconds"), "seguidores": SEGUIDORES["n"]}, open(RESULTADO, "w", encoding="utf-8"), ensure_ascii=False)
 
 
 if __name__ == "__main__":
