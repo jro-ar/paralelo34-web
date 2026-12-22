@@ -355,7 +355,7 @@ def enlace(n, adentro, pref=""):
         return f'<a href="{pref}nota/{E(n["slug"])}/">{adentro}</a>'
     return f'<a href="{E(n["link"])}" target="_blank" rel="noopener">{adentro}</a>'
 
-ETIQUETA_GOOGLE = "GTM-5LLZKGKZ"   # Google Analytics (paralelo34ar@gmail.com)
+ETIQUETA_GOOGLE = "G-QN2F5G26H7"   # Google Analytics (paralelo34ar@gmail.com)
 BANNERS = []
 CSS = open(os.path.join(BASE, "estilo.css"), encoding="utf-8").read()
 
@@ -406,8 +406,8 @@ def documento(titulo, desc, ruta, actual, pref, tick_html, cuerpo, ld, og_img=""
     return f"""<!DOCTYPE html>
 <html lang="es-AR">
 <head>
-<script async src="https://www.googletagmanager.com/gtm.js?id={ETIQUETA_GOOGLE}"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id={ETIQUETA_GOOGLE}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{ETIQUETA_GOOGLE}');</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(titulo)}</title>
