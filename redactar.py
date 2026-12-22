@@ -354,6 +354,9 @@ def revision_editor(titulo, bajada, texto, sec):
 de esta nota. Corregí solo si hace falta:
 - El título se tiene que entender solo, a la primera lectura, por un lector argentino: quién y qué pasó.
   Nada ambiguo, nada a medias, nada que pueda confundirse con otro lugar o persona.
+- El título tiene que estar bien escrito, en castellano natural, como lo diría un periodista en voz alta.
+  Nada de construcciones raras que mezclan verbos y sustantivos (MAL: "Matan a golpes y atropello a un hombre";
+  BIEN: "Lo golpearon y lo atropellaron: murió un hombre en El Bolsón"). Leelo en voz alta: si suena raro, reescribilo.
 - Si el hecho ocurre fuera de Argentina, el título o la bajada tienen que decir el país.
 - Título de MÁXIMO {MAX_TITULO} caracteres, terminado en sustantivo o verbo. Bajada de MÁXIMO {MAX_BAJADA} caracteres,
   oraciones completas terminadas en punto.
