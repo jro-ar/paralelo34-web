@@ -86,3 +86,6 @@ footer a{display:block;padding:4px 0}
 .nf img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}
 .txt p{margin:0 0 18px;font-size:19px;line-height:1.7}
 .nota .ads.movil{padding:0 0 22px;border:0}
+.segui{display:flex;align-items:center;gap:16px;font-family:Montserrat,system-ui,sans-serif;margin:8px 0 28px;padding:18px 20px;background:#0E1B2C;color:#fff;border-radius:8px;text-decoration:none}
+.segui span{display:flex;flex-direction:column;gap:2px;flex:1}.segui small{color:#9aa6b4;font-size:14px}
+.segui em{font-style:normal;font-weight:700;background:#FFB400;color:#0E1B2C;padding:9px 18px;border-radius:999px}

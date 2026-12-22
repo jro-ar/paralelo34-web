@@ -31,7 +31,8 @@ jobs:
           CLAVE: ${{ secrets.PARALELO_X_AUTH_TOKEN }}
         run: |
           if [ -z "$CLAVE" ]; then echo "Todavía no están las claves de X en GitHub."; echo "hay=no" >> "$GITHUB_OUTPUT"; exit 0; fi
-          python3 -c "import postear_x as x, os; n = x.elegir(); open(os.environ['GITHUB_OUTPUT'], 'a').write('hay=' + ('si' if n else 'no') + '\n')"
+          pip install --quiet requests
+          python3 -c "import postear_x as x, os; t = x.tarea(); open(os.environ['GITHUB_OUTPUT'], 'a').write('hay=' + ('si' if t else 'no') + '\n')"
       - name: Instalar navegador
         if: steps.ver.outputs.hay == 'si'
         run: |
@@ -51,22 +52,7 @@ jobs:
           cp x_result.json /tmp/x_result.json
           for i in 1 2 3 4 5; do
             git fetch -q origin main && git reset -q --hard origin/main
-            python3 - <<'PY'
-          import json
-          r = json.load(open("/tmp/x_result.json", encoding="utf-8"))
-          try:
-              est = json.load(open("notas/_x.json", encoding="utf-8"))
-          except Exception:
-              est = {}
-          t = est.setdefault("tuits", [])
-          seg = r.pop("seguidores", None)
-          if seg:
-              est.setdefault("seguidores", {})[r["dia"]] = seg
-          if r["id"] not in {x["id"] for x in t}:
-              t.append(r)
-          est["tuits"] = t[-300:]
-          json.dump(est, open("notas/_x.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-          PY
+            python3 guardar_x.py /tmp/x_result.json
             git add notas/_x.json
             git diff --cached --quiet && exit 0
             git commit -q -m "Tuit guardado [skip ci]"

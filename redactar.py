@@ -56,7 +56,7 @@ def guardar_json(ruta, datos):
 ESTADO_D = leer_json(ESTADO, {})
 DIA = HOY_AR.strftime("%Y-%m-%d")
 if ESTADO_D.get("dia") != DIA:
-    ESTADO_D["dia"], ESTADO_D["gasto"] = DIA, 0.0
+    ESTADO_D["dia"], ESTADO_D["gasto"], ESTADO_D["primicias"] = DIA, 0.0, 0
 
 class TopeAlcanzado(Exception):
     pass
@@ -539,6 +539,41 @@ def turno_actual():
     t = [x for x in TURNOS if h >= x]
     return f"{DIA}-{t[-1]:02d}" if t else None
 
+MAX_PRIMICIAS = 3          # notas extra por día, solo para temas grandes
+COBERTURA_PRIMICIA = 4
+HORAS_PRIMICIA = 3
+
+
+def redactar_primicia(grupos, hechas):
+    """Tema grande del momento (4 o más medios en las últimas horas) que todavía no tiene nota: se escribe ya."""
+    limite = AHORA - timedelta(hours=HORAS_PRIMICIA)
+    elegidos = elegir([g for g in grupos if len(g["medios"]) >= COBERTURA_PRIMICIA and g["fecha"] >= limite], hechas, 1)
+    cands = sorted([g for lista in elegidos.values() for g in lista], key=lambda g: (len(g["medios"]), g["fecha"]), reverse=True)
+    if not cands:
+        print("Redacción: sin temas grandes nuevos. Nada que hacer.")
+        guardar_json(ESTADO, ESTADO_D)
+        return
+    for g in cands[:2]:
+        print(f"PRIMICIA [{g['sec']}] {g['titulo'][:90]}  ({len(g['medios'])} medios)")
+        try:
+            n = redactar_tema(g)
+        except TopeAlcanzado:
+            print("Tope de gasto diario alcanzado.")
+            break
+        except Exception as e:
+            print(f"   descartada: {e}")
+            continue
+        try:
+            G.encuadrar([n])
+        except Exception:
+            pass
+        guardar_json(os.path.join(CARPETA, n["id"] + ".json"), n)
+        ESTADO_D["primicias"] = ESTADO_D.get("primicias", 0) + 1
+        print(f"   OK: {n['titulo']}")
+        break
+    guardar_json(ESTADO, ESTADO_D)
+
+
 def main():
     global CLIENTE
     forzar = os.environ.get("FORZAR", "").lower() in ("1", "si", "sí", "true", "yes")
@@ -548,10 +583,14 @@ def main():
     hechas = notas_hechas()
     primera = len(hechas) < 8
     turno = turno_actual()
+    solo_primicia = False
     if not forzar and not primera:
         if not turno or ESTADO_D.get("turno") == turno:
-            print(f"Redacción: no es horario o ya se hizo este turno ({ESTADO_D.get('turno')}). Nada que hacer.")
-            return
+            # Fuera de turno: solo los temas grandes (4 o más medios a la vez), entre las 7 y las 23
+            if not (7 <= HOY_AR.hour < 23) or ESTADO_D.get("primicias", 0) >= MAX_PRIMICIAS:
+                print(f"Redacción: no es horario o ya se hizo este turno ({ESTADO_D.get('turno')}). Nada que hacer.")
+                return
+            solo_primicia = True
     import anthropic
     CLIENTE = anthropic.Anthropic()
     todas = []
@@ -562,6 +601,9 @@ def main():
             print(f"FALLA {medio} {sec}: {e}")
     grupos = agrupar_con_links(todas)
     print(f"Redacción: {len(grupos)} temas disponibles, {len(hechas)} notas propias guardadas, gasto de hoy USD {ESTADO_D['gasto']:.3f}")
+    if solo_primicia:
+        redactar_primicia(grupos, hechas)
+        return
     cuantas = ARRANQUE if primera else POR_SECCION
     elegidos = elegir(grupos, hechas, cuantas)
     nuevas = []

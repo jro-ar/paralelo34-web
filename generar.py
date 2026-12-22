@@ -486,6 +486,7 @@ def pagina_nota(n, relacionadas, tick_html):
    {foto}
    {ads.replace('class="ads"', 'class="ads movil"', 1) if ads else ""}
    <div class="txt">{texto}</div>
+   <a class="segui" href="https://x.com/intent/follow?screen_name=Paralelo34AR" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.2 2h3.4l-7.4 8.5L23 22h-6.8l-5.3-7-6.1 7H1.4l7.9-9.1L1 2h7l4.8 6.4L18.2 2Zm-1.2 18h1.9L7.1 4H5.1L17 20Z"/></svg><span><b>Seguí a Paralelo 34 en X</b><small>Las noticias que cruzan el país, al momento.</small></span><em>Seguir</em></a>
   </article>
   <aside>
    {ads}
