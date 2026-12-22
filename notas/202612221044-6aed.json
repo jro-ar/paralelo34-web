@@ -1,0 +1,29 @@
+{
+ "id": "202612221044-6aed",
+ "slug": "apple-lanzo-ios-27-3-1-con-parches-de-seguridad-6aed",
+ "sec": "tecnologia",
+ "titulo": "Apple lanzó iOS 27.3.1 con parches de seguridad",
+ "bajada": "La actualización está disponible para iPhone 11 y modelos posteriores. Conviene hacer respaldo antes de instalar y conectar a WiFi estable durante el proceso.",
+ "parrafos": [
+  "Apple lanzó iOS 27.3.1, una actualización que incorpora correcciones de seguridad y errores. El software está disponible para iPhone 11 y dispositivos más recientes. Los modelos iPhone XS, XS Max y XR reciben en cambio iOS 18.7.13, una versión diseñada específicamente para esos equipos.",
+  "Antes de comenzar la instalación, es recomendable hacer una copia de seguridad en iCloud o en una computadora. También conviene conectar el teléfono a la corriente y asegurar una conexión WiFi estable para evitar cortes durante la descarga. Una vez que se inicia el proceso, es difícil interrumpirlo sin consecuencias.",
+  "Para actualizar, hay que abrir Configuración, ir a General y seleccionar Actualización de software. Allí aparece la versión actual instalada y, si existe una nueva, permite elegir Descargar e instalar. Es posible que el dispositivo solicite el código de desbloqueo para continuar.",
+  "Una vez instalada una actualización de iOS, el teléfono no puede volver a la versión anterior. Por eso es útil verificar antes que exista una copia de seguridad reciente y que el dispositivo tenga suficiente carga de batería.",
+  "Si aparece un aviso de almacenamiento insuficiente, el sistema ofrece eliminar aplicaciones de forma temporal para liberar espacio. Cuando termine la instalación, se reinstalan automáticamente. También es posible cancelar y borrar manualmente archivos o apps que ya no se necesiten.",
+  "Las conexiones VPN y los servidores proxy pueden impedir que el iPhone se comunique con los servidores de Apple. Si la actualización no aparece o falla la descarga, conectar el dispositivo a una computadora puede ser una alternativa.",
+  "Quienes prefieran no revisar las novedades manualmente pueden activar las actualizaciones automáticas. Para ello, hay que ir a Configuración, General, Actualización de software y Actualización automática. La opción Instalar automáticamente permite que el iPhone descargue e instale una nueva versión mientras no se usa, siempre que esté conectado a la corriente y a una red WiFi. El dispositivo muestra una notificación antes de instalar.",
+  "La opción Descargar automáticamente baja la actualización en segundo plano, pero deja que cada persona elija cuándo instalarla. Esta alternativa aparece cuando la instalación automática está desactivada.",
+  "El iPhone puede descargar cambios en los archivos de sistema sin modificar el número de versión de iOS. Esta opción permite recibir ajustes menores sin instalar de inmediato una actualización completa. Para activarla, hay que desactivar Instalar automáticamente y activar la opción correspondiente a los archivos de sistema. Así queda abierta la posibilidad de decidir cuándo instalar versiones como iOS 27.3.1 sin dejar de recibir mejoras puntuales.",
+  "Algunas funciones pueden variar según el modelo de iPhone, el país o la región. Una conexión deficiente y el uso cotidiano afectan la batería y el rendimiento, dos aspectos a tener presentes al gestionar las actualizaciones. Mantener activado el código de acceso y Face ID protege la información almacenada si el dispositivo se pierde o lo roban."
+ ],
+ "img": "https://www.infobae.com/resizer/v2/HSKM24I4KFFR5KTVACYKCYBKVU.png?auth=7820ce3e9dcd804b987b72bf96c6f40648445717537f75aec8310e8e9f605afd&smart=true&width=1920&height=1080",
+ "pos": "75% 43%",
+ "fecha": "2026-12-22T13:44:20.160101+00:00",
+ "cobertura": 1,
+ "fuentes": [
+  "https://www.infobae.com/tecno/2026/12/22/como-actualizar-el-iphone-a-ios-2731-y-activar-las-actualizaciones-automaticas/"
+ ],
+ "titulos_fuente": [
+  "Cómo actualizar el iPhone a iOS 27.3.1 y activar las actualizaciones automáticas"
+ ]
+}
