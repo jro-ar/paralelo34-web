@@ -3,11 +3,13 @@
 
 Lee los canales RSS oficiales de medios argentinos, arma la portada y las
 secciones con el diseño de Paralelo 34 y deja todo en la carpeta _site.
-Modo actual: "B" (titulo + resumen corto + link a la fuente). Sin IA, costo cero.
+Modo principal: notas propias redactadas con IA (las escribe redactar.py en la
+carpeta notas/), cada una con su pagina. Mientras no haya notas propias suficientes
+usa el modo de respaldo: titulo + resumen + link a la fuente.
 Si no consigue suficientes notas, termina con error y NO se reemplaza el sitio
 que ya esta en linea.
 """
-import html, json, os, re, shutil, sys, time, unicodedata
+import glob, html, json, os, re, shutil, sys, time, unicodedata
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
@@ -342,11 +344,15 @@ def hora(d):
     return d.strftime("%H:%M") if d.date() == hoy else d.strftime("%d/%m %H:%M")
 
 def fuente(n):
+    if n.get("propia"):
+        return f'<span class="src">Redacción Paralelo 34 · {hora(n["fecha"])}</span>'
     otros = len(n["medios"]) - 1
     extra = f" · también en {otros} medio{'s' if otros > 1 else ''} más" if otros > 0 else ""
     return f'<span class="src">{E(n["medio"])} · {hora(n["fecha"])}{extra}</span>'
 
-def enlace(n, adentro):
+def enlace(n, adentro, pref=""):
+    if n.get("propia"):
+        return f'<a href="{pref}nota/{E(n["slug"])}/">{adentro}</a>'
     return f'<a href="{E(n["link"])}" target="_blank" rel="noopener">{adentro}</a>'
 
 BANNERS = []
@@ -355,22 +361,15 @@ CSS = open(os.path.join(BASE, "estilo.css"), encoding="utf-8").read()
 def pagina(titulo, desc, ruta, actual, pref, lead, side, grid, rank, dol, tick):
     ads = banners_html(BANNERS, pref, actual)
     ads_movil = ads
-    nav = "".join(f'<a href="{pref}{s}{"/" if s else ""}"{" aria-current=\"page\"" if s == actual else ""}>{n}</a>'
-                  for s, n in [("", "Portada")] + SECCIONES).replace('href=""', 'href="./"')
-    fnav = "".join(f'<a href="{pref}{s}{"/" if s else ""}">{n}</a>' for s, n in SECCIONES)
-    canon = DOMINIO + ruta
-    hoy = AHORA.astimezone(AR)
-    dias = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
-    meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
-    fecha_txt = f"{dias[hoy.weekday()]}, {hoy.day} de {meses[hoy.month-1]} de {hoy.year}"
     lead_html = enlace(lead, ilustracion(lead, 0) + f'<span class="tag">{NOMBRE[lead["sec"]]}</span><h1>{E(lead["titulo"])}</h1>'
-                       + (f'<p>{E(lead["resumen"])}</p>' if lead["resumen"] else "") + fuente(lead))
-    side_html = "".join(enlace(n, ilustracion(n, i + 1) + f'<div><span class="tag">{NOMBRE[n["sec"]]}</span><h3>{E(n["titulo"])}</h3>{fuente(n)}</div>')
+                       + (f'<p>{E(lead["resumen"])}</p>' if lead["resumen"] else "") + fuente(lead), pref)
+    side_html = "".join(enlace(n, ilustracion(n, i + 1) + f'<div><span class="tag">{NOMBRE[n["sec"]]}</span><h3>{E(n["titulo"])}</h3>{fuente(n)}</div>', pref)
                         for i, n in enumerate(side))
     grid_html = "".join(enlace(n, ilustracion(n, i + 4) + f'<span class="tag">{NOMBRE[n["sec"]]}</span><h3>{E(n["titulo"])}</h3>'
-                               + (f'<p>{E(n["resumen"])}</p>' if n["resumen"] else "") + fuente(n))
+                               + (f'<p>{E(n["resumen"])}</p>' if n["resumen"] else "") + fuente(n), pref)
                         for i, n in enumerate(grid))
-    rank_html = "".join("<li>" + enlace(n, "<h3>" + E(n["titulo"]) + "</h3>") + "</li>" for n in rank)
+    rank_html = "".join("<li>" + enlace(n, "<h3>" + E(n["titulo"]) + "</h3>", pref) + "</li>" for n in rank)
+    propias = lead.get("propia")
     dol_html = ""
     if dol:
         filas = "".join(f"<span>{a}</span><b>{b}</b><b>{c}</b>" for a, b, c in dol)
@@ -378,7 +377,31 @@ def pagina(titulo, desc, ruta, actual, pref, lead, side, grid, rank, dol, tick):
                     f'<span class="h">Venta</span>{filas}</div><p class="note" style="margin:12px 0 0">Actualizado {hora(AHORA)} · Fuente: DolarApi</p></div>')
     tick_html = "   ·   ".join(E(n["titulo"]) for n in tick)
     ld = {"@context": "https://schema.org", "@type": "WebSite" if not actual else "CollectionPage",
-          "name": "Paralelo 34", "url": canon, "inLanguage": "es-AR"}
+          "name": "Paralelo 34", "url": DOMINIO + ruta, "inLanguage": "es-AR"}
+    cuerpo = f"""
+ {"" if propias else '<p class="note">Resumen de lo que publican los medios argentinos. Cada nota abre en su fuente original.</p>'}
+ <section class="hero">{lead_html}<div class="side">{side_html}</div></section>
+ {ads_movil.replace('class="ads"', 'class="ads movil"', 1) if ads_movil else ""}
+ <div class="cols">
+  <section><h2 class="sec">{"Lo último" if not actual else NOMBRE[actual]}</h2><div class="grid">{grid_html}</div></section>
+  <aside>
+   {ads}
+   <div class="box"><h2 class="sec">{"Destacadas" if propias else "Lo más cubierto"}</h2><ol class="rank">{rank_html}</ol>{"" if propias else '<p class="note" style="margin:10px 0 0">Los temas que más medios están publicando.</p>'}</div>
+   {dol_html}
+  </aside>
+ </div>"""
+    return documento(titulo, desc, ruta, actual, pref, tick_html, cuerpo, ld)
+
+def documento(titulo, desc, ruta, actual, pref, tick_html, cuerpo, ld, og_img="", og_tipo="website"):
+    nav = "".join(f'<a href="{pref}{s}{"/" if s else ""}"{' aria-current="page"' if s == actual else ""}>{n}</a>'
+                  for s, n in [("", "Portada")] + SECCIONES).replace('href=""', 'href="./"')
+    fnav = "".join(f'<a href="{pref}{s}{"/" if s else ""}">{n}</a>' for s, n in SECCIONES)
+    canon = DOMINIO + ruta
+    hoy = AHORA.astimezone(AR)
+    dias = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+    meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+    fecha_txt = f"{dias[hoy.weekday()]}, {hoy.day} de {meses[hoy.month-1]} de {hoy.year}"
+    og_img = og_img or f"{DOMINIO}/assets/compartir.png"
     return f"""<!DOCTYPE html>
 <html lang="es-AR">
 <head>
@@ -387,9 +410,9 @@ def pagina(titulo, desc, ruta, actual, pref, lead, side, grid, rank, dol, tick):
 <title>{E(titulo)}</title>
 <meta name="description" content="{E(desc)}">
 <link rel="canonical" href="{canon}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Paralelo 34">
+<meta property="og:type" content="{og_tipo}"><meta property="og:site_name" content="Paralelo 34">
 <meta property="og:title" content="{E(titulo)}"><meta property="og:description" content="{E(desc)}">
-<meta property="og:url" content="{canon}"><meta property="og:image" content="{DOMINIO}/assets/compartir.png">
+<meta property="og:url" content="{canon}"><meta property="og:image" content="{E(og_img)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@Paralelo34AR">
 <link rel="icon" type="image/png" sizes="32x32" href="{pref}assets/favicon-32.png">
 <link rel="apple-touch-icon" href="{pref}assets/apple-touch-icon.png">
@@ -397,7 +420,7 @@ def pagina(titulo, desc, ruta, actual, pref, lead, side, grid, rank, dol, tick):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <style>{CSS}</style>
-<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")}</script>
 </head>
 <body>
 <header>
@@ -411,18 +434,7 @@ def pagina(titulo, desc, ruta, actual, pref, lead, side, grid, rank, dol, tick):
  <nav aria-label="Secciones"><div class="w">{nav}</div></nav>
  <div class="tick"><div class="w"><b>Último momento</b><span>{tick_html}</span></div></div>
 </header>
-<main class="w">
- <p class="note">Resumen de lo que publican los medios argentinos. Cada nota abre en su fuente original.</p>
- <section class="hero">{lead_html}<div class="side">{side_html}</div></section>
- {ads_movil.replace('class="ads"', 'class="ads movil"', 1) if ads_movil else ""}
- <div class="cols">
-  <section><h2 class="sec">{"Lo último" if not actual else NOMBRE[actual]}</h2><div class="grid">{grid_html}</div></section>
-  <aside>
-   {ads}
-   <div class="box"><h2 class="sec">Lo más cubierto</h2><ol class="rank">{rank_html}</ol><p class="note" style="margin:10px 0 0">Los temas que más medios están publicando.</p></div>
-   {dol_html}
-  </aside>
- </div>
+<main class="w">{cuerpo}
 </main>
 <footer>
  <div class="w">
@@ -435,6 +447,69 @@ def pagina(titulo, desc, ruta, actual, pref, lead, side, grid, rank, dol, tick):
 </body>
 </html>
 """
+
+def fecha_larga(d):
+    d = d.astimezone(AR)
+    meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+    return f"{d.day} de {meses[d.month-1]} de {d.year} · {d.strftime('%H:%M')}"
+
+def pagina_nota(n, relacionadas, tick_html):
+    """Pagina propia de cada nota redactada por Paralelo 34."""
+    pref = "../../"
+    ruta = f"/nota/{n['slug']}/"
+    foto = ""
+    if n.get("img"):
+        pos = f' style="object-position:{n["pos"]}"' if n.get("pos") else ""
+        foto = (f'<figure class="nf"><img src="{E(n["img"])}" alt="{E(n["titulo"])}" decoding="async"{pos} '
+                f'referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></figure>')
+    texto = "".join(f"<p>{E(p)}</p>" for p in n["parrafos"])
+    ads = banners_html(BANNERS, pref, n["sec"])
+    rel = "".join("<li>" + enlace(r, "<h3>" + E(r["titulo"]) + "</h3>", pref) + "</li>" for r in relacionadas)
+    ld = {"@context": "https://schema.org", "@type": "NewsArticle", "headline": n["titulo"], "description": n["resumen"],
+          "datePublished": n["fecha"].isoformat(), "dateModified": n["fecha"].isoformat(), "inLanguage": "es-AR",
+          "articleSection": NOMBRE[n["sec"]], "mainEntityOfPage": DOMINIO + ruta,
+          "author": {"@type": "Organization", "name": "Redacción Paralelo 34", "url": DOMINIO},
+          "publisher": {"@type": "Organization", "name": "Paralelo 34", "url": DOMINIO,
+                        "logo": {"@type": "ImageObject", "url": f"{DOMINIO}/assets/icono-512.png"}}}
+    if n.get("img"):
+        ld["image"] = [n["img"]]
+    cuerpo = f"""
+ <div class="cols">
+  <article class="nota">
+   <a class="tag" href="{pref}{n["sec"]}/">{NOMBRE[n["sec"]]}</a>
+   <h1>{E(n["titulo"])}</h1>
+   <p class="baj">{E(n["resumen"])}</p>
+   <p class="src">Redacción Paralelo 34 · {fecha_larga(n["fecha"])}</p>
+   {foto}
+   {ads.replace('class="ads"', 'class="ads movil"', 1) if ads else ""}
+   <div class="txt">{texto}</div>
+  </article>
+  <aside>
+   {ads}
+   <div class="box"><h2 class="sec">Más de {NOMBRE[n["sec"]]}</h2><ol class="rank">{rel}</ol></div>
+  </aside>
+ </div>"""
+    return documento(f"{n['titulo']} – Paralelo 34", n["resumen"], ruta, n["sec"], pref, tick_html, cuerpo, ld,
+                     og_img=n.get("img", ""), og_tipo="article")
+
+def cargar_propias():
+    """Notas redactadas por redactar.py (carpeta notas/)."""
+    lista = []
+    for r in glob.glob(os.path.join(BASE, "notas", "*.json")):
+        if os.path.basename(r).startswith("_"):
+            continue
+        try:
+            d = json.load(open(r, encoding="utf-8"))
+            if d.get("sec") not in NOMBRE or not d.get("titulo") or not d.get("parrafos"):
+                continue
+            lista.append({"propia": True, "slug": d["slug"], "titulo": d["titulo"], "resumen": d["bajada"],
+                          "parrafos": d["parrafos"], "sec": d["sec"], "img": d.get("img", ""), "pos": d.get("pos", ""),
+                          "fecha": datetime.fromisoformat(d["fecha"]), "medios": set(range(max(1, d.get("cobertura", 1)))),
+                          "link": "", "medio": "Paralelo 34"})
+        except Exception as e:
+            print("Nota propia con error, se ignora:", r, e)
+    lista.sort(key=lambda n: n["fecha"], reverse=True)
+    return lista
 
 def armar(notas, actual, dol):
     """Reparte las notas en los bloques de la pagina."""
@@ -457,22 +532,35 @@ def armar(notas, actual, dol):
     tick = notas[:5]
     return lead, side, grid, rank, dol, tick
 
+MIN_PROPIAS = 8           # con menos notas propias se usa el modo de respaldo (fuentes RSS)
+DIAS_PORTADA = 4          # en portada y secciones se muestran las notas propias de los ultimos dias
+
 def main():
+    propias = cargar_propias()
     todas, fallas = [], []
-    for medio, sec, url in FUENTES:
-        try:
-            n = leer_fuente(medio, sec, url)
-            print(f"OK   {medio:8} {sec:13} {len(n):3} notas")
-            todas += n
-        except Exception as e:
-            fallas.append(url)
-            print(f"FALLA {medio:8} {sec:13} {e}")
-    grupos = agrupar(todas)
-    print(f"Total: {len(todas)} notas, {len(grupos)} temas ({sum(1 for g in grupos if g.get('img'))} con foto), {len(fallas)} fuentes con falla")
-    if len(grupos) < MIN_NOTAS:
-        print("Muy pocas notas: no se publica para no romper el sitio.")
-        sys.exit(1)
-    encuadrar(grupos)
+    if len(propias) >= MIN_PROPIAS:
+        modo = "propias"
+        limite = AHORA - timedelta(days=DIAS_PORTADA)
+        grupos = [n for n in propias if n["fecha"] >= limite]
+        if len(grupos) < MIN_PROPIAS:
+            grupos = propias[:60]
+        print(f"Modo notas propias: {len(propias)} notas guardadas, {len(grupos)} en portada/secciones")
+    else:
+        modo = "respaldo"
+        for medio, sec, url in FUENTES:
+            try:
+                n = leer_fuente(medio, sec, url)
+                print(f"OK   {medio:8} {sec:13} {len(n):3} notas")
+                todas += n
+            except Exception as e:
+                fallas.append(url)
+                print(f"FALLA {medio:8} {sec:13} {e}")
+        grupos = agrupar(todas)
+        print(f"Modo respaldo. Total: {len(todas)} notas, {len(grupos)} temas ({sum(1 for g in grupos if g.get('img'))} con foto), {len(fallas)} fuentes con falla")
+        if len(grupos) < MIN_NOTAS:
+            print("Muy pocas notas: no se publica para no romper el sitio.")
+            sys.exit(1)
+        encuadrar(grupos)
     dol = dolar()
     global BANNERS
     BANNERS = leer_banners()
@@ -492,20 +580,28 @@ def main():
     escribir("/", pagina("Paralelo 34 – Noticias de Argentina y el mundo",
                          "Las noticias de Argentina y el mundo, claras y al momento: política, economía, sociedad, deportes y más.",
                          "/", "", "", *armar(grupos, "", dol)))
-    rutas = ["/"]
+    rutas = [("/", AHORA)]
     for s, nom in SECCIONES:
         ns = [g for g in grupos if g["sec"] == s]
+        if modo == "propias" and len(ns) < 6:
+            ns = [g for g in propias if g["sec"] == s][:30]
         if len(ns) < 4:
             print(f"Seccion {s}: pocas notas ({len(ns)}), se arma igual con lo que hay")
-            if not ns:
-                continue
+        if not ns:
+            ns = grupos[:12]  # nunca una seccion vacia: se muestran las ultimas notas
         escribir(f"/{s}/", pagina(f"{nom} – Paralelo 34", f"Las últimas noticias de {nom.lower()} en Argentina y el mundo.",
                                   f"/{s}/", s, "../", *armar(ns, s, dol)))
-        rutas.append(f"/{s}/")
-    hoy = AHORA.strftime("%Y-%m-%d")
+        rutas.append((f"/{s}/", AHORA))
+    if modo == "propias":
+        tick_html = "   ·   ".join(E(n["titulo"]) for n in propias[:5])
+        for n in propias[:3000]:
+            rel = [r for r in propias if r["sec"] == n["sec"] and r is not n][:6]
+            escribir(f"/nota/{n['slug']}/", pagina_nota(n, rel, tick_html))
+            rutas.append((f"/nota/{n['slug']}/", n["fecha"]))
+        print(f"Paginas de notas: {min(len(propias), 3000)}")
     open(os.path.join(OUT, "sitemap.xml"), "w").write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + "".join(f"<url><loc>{DOMINIO}{r}</loc><lastmod>{hoy}</lastmod><changefreq>hourly</changefreq></url>\n" for r in rutas)
+        + "".join(f"<url><loc>{DOMINIO}{r}</loc><lastmod>{d.strftime('%Y-%m-%d')}</lastmod></url>\n" for r, d in rutas)
         + "</urlset>\n")
     open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {DOMINIO}/sitemap.xml\n")
     open(os.path.join(OUT, "404.html"), "w", encoding="utf-8").write(
@@ -515,9 +611,10 @@ def main():
     if os.path.exists(os.path.join(BASE, "CNAME")):
         shutil.copy(os.path.join(BASE, "CNAME"), OUT)
     open(os.path.join(OUT, "estado.json"), "w").write(json.dumps(
-        {"actualizado": AHORA.isoformat(), "notas": len(todas), "temas": len(grupos),
+        {"actualizado": AHORA.isoformat(), "modo": modo, "notas_propias": len(propias),
+         "notas_fuentes": len(todas), "temas": len(grupos),
          "temas_con_foto": sum(1 for g in grupos if g.get("img")), "fuentes_con_falla": fallas}, ensure_ascii=False, indent=1))
-    print("Sitio armado en _site:", ", ".join(rutas))
+    print("Sitio armado en _site:", len(rutas), "paginas")
 
 if __name__ == "__main__":
     main()

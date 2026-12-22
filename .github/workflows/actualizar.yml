@@ -4,11 +4,16 @@ on:
   schedule:
     - cron: "7,37 * * * *"   # respaldo; el disparador principal es cron-job.org cada 30 min
   workflow_dispatch:
+    inputs:
+      forzar:
+        description: "Redactar notas ahora aunque no sea horario (si / no)"
+        required: false
+        default: "no"
   push:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -19,7 +24,7 @@ concurrency:
 jobs:
   armar-y-publicar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -28,9 +33,24 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Instalar detector de caras
-        run: pip install --quiet opencv-python-headless==4.10.0.84 numpy
-      - name: Armar el sitio con las noticias
+      - name: Instalar herramientas
+        run: pip install --quiet opencv-python-headless==4.10.0.84 numpy anthropic beautifulsoup4
+      - name: Redactar notas propias (9 y 18 hs de Argentina)
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          FORZAR: ${{ github.event.inputs.forzar }}
+        run: python redactar.py
+      - name: Guardar las notas nuevas en el repositorio
+        run: |
+          git config user.name "Paralelo 34"
+          git config user.email "paralelo34ar@gmail.com"
+          git add notas || true
+          if ! git diff --cached --quiet; then
+            git commit -q -m "Notas nuevas $(TZ=America/Argentina/Buenos_Aires date +'%d/%m %H:%M')"
+            for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          fi
+      - name: Armar el sitio
         run: python generar.py
       - uses: actions/upload-pages-artifact@v3
         with:
