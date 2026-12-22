@@ -115,7 +115,6 @@ def escribir(page, texto):
 def cerrar_carteles(page):
     """Cierra avisos que X muestra a cuentas nuevas (cookies, bienvenida, notificaciones)."""
     for sel in ('button:has-text("Rechazar cookies no esenciales")', 'button:has-text("Refuse non-essential cookies")',
-                '[data-testid="app-bar-close"]', '[aria-label="Cerrar"]', '[aria-label="Close"]',
                 'button:has-text("Ahora no")', 'button:has-text("Not now")', '[data-testid="xMigrationBottomBar"] button'):
         try:
             for el in page.query_selector_all(sel)[:2]:
@@ -124,6 +123,25 @@ def cerrar_carteles(page):
                     time.sleep(0.8)
         except Exception:
             pass
+    # Cartel de pantalla completa que X muestra a cuentas nuevas (sheetDialog): se cierra sin aceptar nada pago
+    try:
+        hoja = page.query_selector('[data-testid="sheetDialog"]')
+        if hoja and hoja.is_visible():
+            for txt in ("Entendido", "Got it", "Ahora no", "Not now", "Omitir", "Skip", "Cerrar", "Close", "Listo", "Done", "OK"):
+                b = hoja.query_selector(f'button:has-text("{txt}"), [role="button"]:has-text("{txt}")')
+                if b and b.is_visible():
+                    b.click(timeout=3000)
+                    time.sleep(1)
+                    break
+            else:
+                cerrar = hoja.query_selector('[aria-label="Cerrar"], [aria-label="Close"]')
+                if cerrar:
+                    cerrar.click(timeout=3000)
+                else:
+                    page.keyboard.press("Escape")
+                time.sleep(1)
+    except Exception:
+        pass
 
 
 def ventana_abierta(page):
@@ -153,7 +171,11 @@ def que_tapa(page):
     try:
         ids = page.eval_on_selector_all('#layers [data-testid], [role="dialog"] [data-testid]',
                                         "els => [...new Set(els.map(e => e.dataset.testid))].slice(0, 25)")
-        return " | carteles en pantalla: " + ", ".join(ids)
+        txt = ""
+        hoja = page.query_selector('[data-testid="sheetDialog"]')
+        if hoja:
+            txt = re.sub(r"\S+@\S+|\d{3,}", "…", re.sub(r"\s+", " ", hoja.inner_text()))[:160]
+        return " | carteles en pantalla: " + ", ".join(ids) + (f" | texto del cartel: {txt}" if txt else "")
     except Exception:
         return ""
 
