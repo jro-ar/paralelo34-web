@@ -400,6 +400,19 @@ Respondé con UNA sola palabra:
         print(f"   foto: no se pudo revisar ({e}); se deja")
         return True
 
+def foto_se_baja(url):
+    """La foto se puede bajar y es una imagen de verdad (no un ícono ni un error)."""
+    try:
+        import urllib.request
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            tipo = r.headers.get("Content-Type", "")
+            datos = r.read(400_000)
+        return tipo.startswith("image/") and len(datos) > 8_000
+    except Exception:
+        return False
+
+
 def ia_imagen(url, pregunta):
     if ESTADO_D["gasto"] >= TOPE_DIARIO:
         raise TopeAlcanzado()
@@ -492,22 +505,32 @@ def agrupar_con_links(notas):
     return grupos
 
 def redactar_tema(g):
-    fuentes, foto = [], g.get("img") or ""
+    fuentes = []
+    candidatas = [g.get("img")] + [n.get("img") for n in g["todas"]]
     for n in g["todas"][:3]:
         try:
             texto, f = leer_original(n["link"])
         except Exception as e:
             print(f"   no se pudo leer {n['medio']}: {e}")
             continue
+        candidatas.append(f)
         if len(texto.split()) < 120:
             print(f"   {n['medio']}: texto muy corto ({len(texto.split())} palabras), se descarta")
             continue
         fuentes.append({"titulo": n["titulo"], "bajada": n["resumen"], "texto": texto, "link": n["link"]})
-        foto = foto or f
         if len(fuentes) == 2:
             break
     if not fuentes:
         raise Exception("no se pudo leer ninguna nota original completa")
+    # REGLA: ninguna nota sale sin foto. Primero se buscan fotos que se puedan bajar (sin gastar IA).
+    vistas, fotos = set(), []
+    for u in candidatas:
+        if u and u not in vistas:
+            vistas.add(u)
+            if foto_se_baja(u):
+                fotos.append(u)
+    if not fotos:
+        raise Exception("no hay ninguna foto que funcione: la nota no se publica")
     titulo, bajada, texto = reescribir(fuentes)
     sec = g["sec"]
     t2, b2, sec = revision_editor(titulo, bajada, texto, sec)
@@ -519,10 +542,9 @@ def redactar_tema(g):
         titulo, bajada = t2, b2
     except Exception as e:
         print(f"   editor: la corrección no pasó los controles ({e}); queda la versión verificada")
-    if foto and not foto_sirve(foto, titulo):
-        print("   foto descartada (marca de un medio o no corresponde); se busca otra")
-        otras = [n.get("img") for n in g["todas"] if n.get("img") and n.get("img") != foto]
-        foto = next((u for u in otras if foto_sirve(u, titulo)), "")
+    foto = next((u for u in fotos[:4] if foto_sirve(u, titulo)), "")
+    if not foto:
+        raise Exception("ninguna foto sirve (marca de un medio o no corresponde): la nota no se publica")
     ident = AHORA.astimezone(AR).strftime("%Y%m%d%H%M") + "-" + hashlib.md5(g["link"].encode()).hexdigest()[:4]
     return {
         "id": ident, "slug": f"{slug(titulo)}-{ident[-4:]}", "sec": sec,

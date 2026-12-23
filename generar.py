@@ -405,7 +405,7 @@ def ilustracion(n, i):
         carga = "eager" if i == 0 else "lazy"
         pos = f' style="object-position:{n["pos"]}"' if n.get("pos") else ""
         img = (f'<img src="{E(n["img"])}" alt="" loading="{carga}" decoding="async"{pos} '
-               f'referrerpolicy="no-referrer" onerror="this.remove()">')
+               f'referrerpolicy="no-referrer" onerror="var a=this.closest(\'.grid a,.side a\');if(a)a.remove();else this.remove()">')
     y = 55 + (i * 7) % 25
     x = 30 + (i * 23) % 100
     return (f'<div class="ph" style="background:{b}"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
@@ -569,6 +569,20 @@ def pagina_nota(n, relacionadas, tick_html):
     return documento(f"{n['titulo']} – Paralelo 34", n["resumen"], ruta, n["sec"], pref, tick_html, cuerpo, ld,
                      og_img=n.get("img", ""), og_tipo="article")
 
+def fotos_que_funcionan(urls):
+    """Prueba (en paralelo) que cada foto se pueda bajar. Devuelve el conjunto de las que andan."""
+    from concurrent.futures import ThreadPoolExecutor
+    def prueba(u):
+        try:
+            req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0", "Range": "bytes=0-20000"})
+            with urllib.request.urlopen(req, timeout=12) as r:
+                tipo = r.headers.get("Content-Type", "")
+                return u if tipo.startswith("image/") and len(r.read(20001)) > 2000 else None
+        except Exception:
+            return None
+    with ThreadPoolExecutor(16) as ex:
+        return {u for u in ex.map(prueba, set(urls)) if u}
+
 def cargar_propias():
     """Notas redactadas por redactar.py (carpeta notas/)."""
     lista = []
@@ -617,6 +631,17 @@ def main():
     todas, fallas = [], []
     if len(propias) >= MIN_PROPIAS:
         modo = "propias"
+        # REGLA: en portada y secciones solo van notas con foto que funcione (nunca el dibujo de reemplazo)
+        recientes = propias[:150]
+        ok = fotos_que_funcionan([n["img"] for n in recientes if n.get("img")])
+        sin = [n["titulo"] for n in recientes if n.get("img") not in ok]
+        if sin:
+            print(f"Notas sin foto que funcione (no van en portada ni secciones): {len(sin)}")
+        paginas = propias  # todas las notas mantienen su página (los links de X no se rompen)
+        propias = [n for n in propias if n.get("img") in ok]
+        if len(propias) < MIN_PROPIAS:  # si falló la prueba de fotos (por ej. sin internet), no se vacía el sitio
+            print("La prueba de fotos falló casi entera: se usan las notas con foto sin probar")
+            propias = [n for n in paginas if n.get("img")]
         limite = AHORA - timedelta(days=DIAS_PORTADA)
         grupos = [n for n in propias if n["fecha"] >= limite]
         if len(grupos) < MIN_PROPIAS:
@@ -676,11 +701,11 @@ def main():
         rutas.append((f"/{s}/", AHORA))
     if modo == "propias":
         tick_html = "   ·   ".join(E(n["titulo"]) for n in propias[:5])
-        for n in propias[:3000]:
+        for n in paginas[:3000]:
             rel = [r for r in propias if r["sec"] == n["sec"] and r is not n][:6]
             escribir(f"/nota/{n['slug']}/", pagina_nota(n, rel, tick_html))
             rutas.append((f"/nota/{n['slug']}/", n["fecha"]))
-        print(f"Paginas de notas: {min(len(propias), 3000)}")
+        print(f"Paginas de notas: {min(len(paginas), 3000)}")
     open(os.path.join(OUT, "sitemap.xml"), "w").write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"<url><loc>{DOMINIO}{r}</loc><lastmod>{d.strftime('%Y-%m-%d')}</lastmod></url>\n" for r, d in rutas)
