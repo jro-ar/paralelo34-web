@@ -1,0 +1,27 @@
+{
+ "id": "202612231801-6903",
+ "slug": "tribunal-chino-anulo-despido-por-implementacion-de-ia-6903",
+ "sec": "mundo",
+ "titulo": "Tribunal chino anuló despido por implementación de IA",
+ "bajada": "Un juzgado de Pekín prohibió que empresas traspasen a trabajadores los riesgos de adoptar nueva tecnología. Es la segunda sentencia similar en China en dos meses.",
+ "parrafos": [
+  "Un tribunal de Pekín declaró ilegal el despido de una ingeniera de pruebas de software de apellido Gao después de que su empresa creara un área dedicada a inteligencia artificial (IA) y eliminara su puesto. La sentencia establece un precedente importante sobre los derechos laborales frente a la automatización tecnológica.",
+  "La empresa argumentó en el juicio que el cambio hacia la IA dejó la función de la trabajadora \"esencialmente obsoleta\" e invocó en la carta de despido \"un cambio importante en las circunstancias objetivas\". El tribunal rechazó completamente ese argumento. Los jueces comprobaron que el trabajo de pruebas de software no desapareció: la compañía simplemente reasignó las tareas a otros empleados.",
+  "Según la ley laboral china, una empresa solo puede despedir a un trabajador cuando el cambio proviene de nuevas leyes, de modificaciones de políticas públicas o de causas de fuerza mayor. Para el tribunal, el paso hacia la IA por razones de competencia de mercado constituye una decisión empresarial propia, no un cambio externo que justifique el despido. El juez que presidió el caso explicó: \"La IA afecta claramente a ciertos puestos, pero cuando una empresa reorganiza empleos para modernizar su tecnología, sigue siendo una decisión de negocio\". Agregó que los empleadores no pueden usar el \"reemplazo tecnológico\" como excusa para evadir sus obligaciones legales con los trabajadores.",
+  "La sentencia de Pekín no es un hecho aislado. En noviembre de 2026, un tribunal de Shenzhen resolvió en contra de una empresa que despidió a una cajera de apellido Kang bajo el argumento de que necesitaba instalar un sistema inteligente de gestión financiera. Los jueces consideraron que la compañía no logró demostrar que la tecnología hubiera causado la desaparición directa del puesto, por lo que el despido careció de base fáctica y legal.",
+  "Los magistrados de Shenzhen también observaron que muchos empleadores ven a los trabajadores de IA como más baratos, más fáciles de dirigir e incansables. Señalaron que el efecto es mayor en tareas estandarizadas, repetitivas y con reglas claras. Por eso pidieron a las empresas que rediseñen puestos y procesos durante las transiciones tecnológicas.",
+  "En mayo de 2026, un tribunal de Hangzhou dictó un fallo similar al declarar ilegal el despido de un empleado de una empresa financiera que se negó a aceptar un recorte de cargo y salario cuando su función iba a ser asumida por IA. Según datos de ese tribunal, se registraron 12.359 disputas laborales en la ciudad durante 2025, un 61,7% más que un año antes, con cada vez más casos vinculados a la inteligencia artificial.",
+  "La presión sobre el mercado laboral chino se refleja en las estadísticas. El desempleo entre los chinos de 16 a 24 años que no estudian subió a 16,9% en marzo, frente a 16,1% en febrero. La tasa de desempleo urbana general era de 5,4%. Esas cifras alimentan la ansiedad por la estabilidad laboral entre la población joven.",
+  "El Gobierno chino respondió con compromisos de reforzar las políticas que priorizan el empleo, crear más puestos y mejorar el seguimiento de los efectos de la IA sobre el trabajo. Una directriz de octubre ya había pedido aplicar la IA primero en trabajos con escasez de mano de obra o con condiciones peligrosas. La misma directriz recomienda a las empresas conceder un período de transición antes de los despidos, con aviso previo, reentrenamiento y ayuda para que los afectados pasen a otros puestos."
+ ],
+ "img": "https://www.infobae.com/resizer/v2/UU4E4DT665CVLNFJCES7C4GYSY.png?auth=54828204eb9d7ddf199d20e4001b13184c2e86720740380a7627ccfa74ad51fe&smart=true&width=2752&height=1536",
+ "pos": "",
+ "fecha": "2026-12-23T21:01:49.450666+00:00",
+ "cobertura": 1,
+ "fuentes": [
+  "https://www.infobae.com/tecno/2026/12/23/un-tribunal-de-pekin-declaro-ilegal-despedir-a-una-empleada-por-la-llegada-de-la-ia-a-su-empresa/"
+ ],
+ "titulos_fuente": [
+  "Un tribunal de Pekín declaró ilegal despedir a una empleada por la llegada de la IA a su empresa"
+ ]
+}
