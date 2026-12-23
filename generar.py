@@ -315,6 +315,73 @@ def leer_banners():
     print("Banners:", ", ".join(f'{b["ruta"]} ({b["donde"]})' for b in lista) or "ninguno")
     return lista
 
+# ---------------------------------------------------------------- banners desde Google Drive
+# Los empleados cargan los banners en el Drive de paralelo34ar@gmail.com, en la carpeta "Banners Paralelo 34"
+# (compartida como "cualquier persona con el enlace puede ver"), dentro de las carpetas Portada, Secciones
+# o Todo el sitio. El nombre de cada imagen dice orden, sitio del anunciante y fecha de baja:
+#   1-edesur.com.ar_hasta_31-01-2027
+DRIVE_CARPETA = os.environ.get("DRIVE_BANNERS", "") or (open(os.path.join(BASE, "banners", "drive.txt")).read().strip()
+                                                        if os.path.exists(os.path.join(BASE, "banners", "drive.txt")) else "")
+DONDE_DRIVE = {"portada": "portada", "secciones": "secciones", "todo el sitio": "todo", "todo": "todo"}
+
+def _drive_listar(carpeta_id):
+    """Archivos y carpetas de una carpeta pública de Drive: [(id, nombre, es_carpeta)]."""
+    h = bajar(f"https://drive.google.com/embeddedfolderview?id={carpeta_id}").decode("utf-8", "ignore")
+    out = []
+    for m in re.finditer(r'<div class="flip-entry" id="entry-([\w-]+)".*?<div class="flip-entry-title">(.*?)</div>', h, re.S):
+        bloque = m.group(0)
+        out.append((m.group(1), html.unescape(m.group(2)).strip(), "/folders/" in bloque or "folder" in bloque.lower()))
+    return out
+
+def _datos_nombre(nombre):
+    """Del nombre '1-edesur.com.ar_hasta_31-01-2027(.jpg)' saca (link, vencido)."""
+    base_n = re.sub(r"\.(jpe?g|png|gif|webp)$", "", nombre.strip(), flags=re.I)
+    vencido = False
+    m_h = re.search(r"[_ -]+hasta[_ -]+(\d{1,2})[-_./](\d{1,2})[-_./](\d{2,4})", base_n, re.I)
+    if m_h:
+        d, m_, a = int(m_h.group(1)), int(m_h.group(2)), int(m_h.group(3))
+        a += 2000 if a < 100 else 0
+        try:
+            vencido = datetime(a, m_, d).date() < AHORA.astimezone(AR).date()
+        except ValueError:
+            print("Fecha mal escrita en el nombre del banner, se ignora:", nombre)
+        base_n = base_n[:m_h.start()]
+    sitio = re.sub(r"^\d+\s*[-_ ]\s*", "", base_n).strip().lower()
+    sitio = re.sub(r"^https?://", "", sitio).replace(" ", "")
+    link = "https://" + sitio if re.match(r"^[a-z0-9-]+(\.[a-z0-9-]+)+(/.*)?$", sitio) else ""
+    return link, vencido
+
+def leer_banners_drive():
+    if not DRIVE_CARPETA:
+        return []
+    lista = []
+    try:
+        for cid, cnombre, es_carpeta in _drive_listar(DRIVE_CARPETA):
+            donde = DONDE_DRIVE.get(cnombre.strip().lower())
+            if not es_carpeta or not donde:
+                continue
+            for fid, nombre, sub in _drive_listar(cid):
+                if sub:
+                    continue
+                link, vencido = _datos_nombre(nombre)
+                if vencido:
+                    print("Banner de Drive vencido, no se muestra:", nombre)
+                    continue
+                try:
+                    datos = bajar(f"https://drive.google.com/uc?export=download&id={fid}")
+                except Exception as e:
+                    print("Banner de Drive que no se pudo bajar:", nombre, e)
+                    continue
+                ext = ".png" if datos[:4] == b"\x89PNG" else ".gif" if datos[:3] == b"GIF" else ".webp" if datos[8:12] == b"WEBP" else ".jpg" if datos[:2] == b"\xff\xd8" else ""
+                if not ext or len(datos) > 3_000_000:
+                    print("Archivo de Drive que no es una imagen válida, se ignora:", nombre)
+                    continue
+                lista.append({"archivo": nombre, "ruta": f"drive/{fid}{ext}", "link": link, "donde": donde, "contenido": datos})
+    except Exception as e:
+        print("No se pudo leer la carpeta de banners de Drive:", e)
+        return []
+    return lista
+
 def banners_html(bs, pref, actual):
     bs = [b for b in bs if b["donde"] == "todo" or b["donde"] == ("secciones" if actual else "portada")]
     if not bs:
@@ -573,7 +640,9 @@ def main():
         encuadrar(grupos)
     dol = dolar()
     global BANNERS
-    BANNERS = leer_banners()
+    BANNERS = leer_banners() + leer_banners_drive()
+    BANNERS.sort(key=lambda b: b["archivo"].lower())
+    print("Banners en total:", len(BANNERS))
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(OUT)
     shutil.copytree(os.path.join(BASE, "assets"), os.path.join(OUT, "assets"),
@@ -582,6 +651,9 @@ def main():
         for b in BANNERS:
             dest = os.path.join(OUT, "banners", b["ruta"])
             os.makedirs(os.path.dirname(dest), exist_ok=True)
+            if b.get("contenido"):
+                open(dest, "wb").write(b["contenido"])
+                continue
             shutil.copy(os.path.join(BASE, "banners", b["ruta"]), dest)
     def escribir(ruta, contenido):
         dest = os.path.join(OUT, ruta.strip("/"), "index.html") if ruta != "/" else os.path.join(OUT, "index.html")
