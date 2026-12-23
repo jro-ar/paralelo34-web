@@ -9,7 +9,7 @@ Qué publica (una cosa por corrida; las corridas son cada 15-30 min):
   2. DATO DEL DÍA con placa propia (lunes a viernes, 18 a 21 hs): así cerró el dólar, con la variación del día.
   3. NOTAS: título + dato clave (bajada) + foto; el link va como segundo post del hilo.
      Solo en horarios pico (8-10, 12-14 y 19-23), una cada 55 minutos como mínimo, máximo 8 por día.
-     Los temas grandes (PRIMICIA: 4 o más medios a la vez) salen fuera de los horarios pico, entre las 8 y las 23.
+     Los temas grandes (PRIMICIA: 3 o más medios a la vez) salen fuera de los horarios pico, entre las 8 y las 23.
 Reglas fijas: sin arrobas, sin hashtags, sin responder ni polemizar. Sin foto no se tuitea una nota.
 Este script no guarda el estado: deja el resultado en x_result.json y el proceso lo guarda (guardar_x.py).
 """
@@ -36,7 +36,7 @@ PICOS = [(8, 10), (12, 14), (19, 23)]
 HORAS_HILO = (8, 11)
 HORAS_DATO = (18, 21)
 VENTANA_H = 16                    # antigüedad máxima de una nota para tuitearla
-COBERTURA_PRIMICIA = 4
+COBERTURA_PRIMICIA = 3
 
 DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre",

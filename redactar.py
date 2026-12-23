@@ -540,7 +540,7 @@ def turno_actual():
     return f"{DIA}-{t[-1]:02d}" if t else None
 
 MAX_PRIMICIAS = 3          # notas extra por día, solo para temas grandes
-COBERTURA_PRIMICIA = 4
+COBERTURA_PRIMICIA = 3
 HORAS_PRIMICIA = 3
 
 
