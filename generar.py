@@ -516,7 +516,7 @@ def documento(titulo, desc, ruta, actual, pref, tick_html, cuerpo, ld, og_img=""
  <div class="w">
   <div>{LOGO}<p style="margin:0">Te contamos las noticias de punta a punta.<br><b style="color:#fff">Paralelo 34. Las noticias que cruzan el país.</b></p></div>
   <div><h4>Secciones</h4>{fnav}</div>
-  <div><h4>Paralelo 34</h4><a href="mailto:paralelo34ar@gmail.com">paralelo34ar@gmail.com</a><a href="https://x.com/Paralelo34AR" target="_blank" rel="noopener">X: @Paralelo34AR</a></div>
+  <div><h4>Paralelo 34</h4><a href="https://x.com/Paralelo34AR" target="_blank" rel="noopener">X: @Paralelo34AR</a></div>
  </div>
  <div class="copy">© {hoy.year} Paralelo 34 · paralelo34.com.ar · Actualizado {hora(AHORA)}</div>
 </footer>
