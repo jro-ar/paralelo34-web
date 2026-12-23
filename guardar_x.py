@@ -8,7 +8,7 @@ try:
 except Exception:
     est = {}
 seg = r.pop("seguidores", None)
-if seg:
+if seg is not None:
     est.setdefault("seguidores", {})[r["dia"]] = seg
 tipo = r.get("tipo", "nota")
 if tipo == "hilo":
