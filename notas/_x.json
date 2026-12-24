@@ -138,6 +138,13 @@
    "url": "https://paralelo34.com.ar/nota/georgina-melatini-fallecio-a-los-27-anos-0cd4/",
    "dia": "2026-12-24",
    "ts": "2026-12-24T15:41:58+00:00"
+  },
+  {
+   "tipo": "nota",
+   "id": "202612240901-1b62",
+   "url": "https://paralelo34.com.ar/nota/la-cena-navidena-2026-cuesta-menos-que-hace-un-ano-1b62/",
+   "dia": "2026-12-24",
+   "ts": "2026-12-24T16:42:43+00:00"
   }
  ],
  "dato": "2026-12-23",
@@ -147,5 +154,8 @@
   "bolsa": 1663.1,
   "contadoconliqui": 1751.3
  },
- "hilo": "2026-12-24"
+ "hilo": "2026-12-24",
+ "seguidores": {
+  "2026-12-24": 0
+ }
 }
