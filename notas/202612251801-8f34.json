@@ -1,0 +1,26 @@
+{
+ "id": "202612251801-8f34",
+ "slug": "italia-investiga-a-microsoft-por-limites-en-xbox-cloud-gaming-8f34",
+ "sec": "tecnologia",
+ "titulo": "Italia investiga a Microsoft por límites en Xbox Cloud Gaming",
+ "bajada": "La autoridad de competencia italiana examina si los topes de 5, 10 o 15 horas mensuales violan normas de protección al consumidor.",
+ "parrafos": [
+  "La autoridad de competencia italiana abrió una investigación contra Microsoft por los límites mensuales que incorporó a Xbox Cloud Gaming. La Autoridad Garante de la Competencia y el Mercado (AGCM) comunicó el 21 de diciembre que examinará si la modificación respetó las normas italianas de protección al consumidor.",
+  "El caso se centra en un cambio técnico y comercial que afecta a los servicios de juego en la nube. Esta modalidad ejecuta los videojuegos en servidores remotos y transmite la imagen al dispositivo del usuario, lo que permite jugar sin descargar títulos ni poseer una consola. Para la AGCM, restringir las horas disponibles puede afectar de manera apreciable el acceso que tenían los suscriptores al servicio digital.",
+  "Microsoft anunció el 3 de septiembre los límites de Xbox Cloud Gaming y comenzó a aplicarlos en noviembre. Desde entonces, Game Pass Ultimate incluye 15 horas de juego en la nube al mes, Game Pass Premium ofrece 10 horas y Game Pass Essential, 5 horas. Con anterioridad, los planes que habilitaban esta función no tenían un máximo mensual de uso.",
+  "La compañía sostuvo que el mayor uso eleva esos costos y que el sistema de topes busca sostener la fiabilidad y el rendimiento de la plataforma. Cada sesión en la nube requiere capacidad de procesamiento, almacenamiento y transmisión de datos desde los centros de datos de la empresa hasta la pantalla del jugador. Microsoft calculó que la medida afectaría al 4% de los suscriptores de Game Pass. También reconoció que se trata de un cambio relevante para quienes usan con frecuencia el juego por internet y que, para parte de ese grupo, puede derivar en un desembolso mayor.",
+  "La investigación se dirige contra Microsoft Ireland Operations, la sociedad de la compañía que aparece en el expediente. Su apertura no supone una sanción ni confirma una infracción. La empresa podrá presentar sus argumentos y el organismo no divulgó un plazo para cerrar el procedimiento ni eventuales multas.",
+  "Los usuarios que agotan sus horas incluidas pueden adquirir tiempo adicional en la tienda de Xbox. Los paquetes cuestan USD 3,99 por 10 horas, USD 7,99 por 25 horas y USD 11,99 por 50 horas. El cupo de cada plan se restablece al comenzar un nuevo ciclo mensual. Desde noviembre, Microsoft permite comprar tiempo de juego en la nube sin una suscripción a Game Pass para acceder a títulos que el usuario ya haya comprado.",
+  "La investigación se basa en una disposición del Código del Consumo italiano dedicada a las modificaciones de contenidos y servicios digitales contratados. La norma prevé garantías para los clientes cuando una empresa cambia las condiciones de una prestación digital. Si una modificación perjudica de forma no menor el uso del servicio, el consumidor puede rescindir el contrato sin costo dentro de los 30 días siguientes a la comunicación o a la entrada en vigor del cambio. Se trata de la primera vez que Italia aplica esta norma sobre cambios en contenidos digitales."
+ ],
+ "img": "https://www.infobae.com/resizer/v2/IF7ITQWHK5ERRBDVLTYMSSE5RI.JPG?auth=29bedc5472a4c46b87115e9616429ae178b4e84d579d77a469e0e3a03271f15b&smart=true&width=6305&height=4204",
+ "pos": "",
+ "fecha": "2026-12-25T21:01:54.119844+00:00",
+ "cobertura": 1,
+ "fuentes": [
+  "https://www.infobae.com/tecno/2026/12/25/microsoft-bajo-investigacion-por-limitar-las-horas-de-juego-en-la-nube-de-xbox-game-pass/"
+ ],
+ "titulos_fuente": [
+  "Límites en Game Pass: por qué Italia abrió una investigación contra Microsoft y Xbox Cloud Gaming"
+ ]
+}
