@@ -1,0 +1,29 @@
+{
+ "id": "202612250901-7188",
+ "slug": "google-y-salesforce-lanzan-geminiforce-7188",
+ "sec": "tecnologia",
+ "titulo": "Google y Salesforce lanzan Geminiforce",
+ "bajada": "La nueva herramienta integra información de clientes, chats y documentos en una sola plataforma. Los usuarios pueden consultar antecedentes sin cambiar de ventana.",
+ "parrafos": [
+  "Google Cloud y Salesforce presentaron Geminiforce, una integración que lleva a Gemini la información de clientes almacenada en Salesforce y los datos analíticos de Tableau. La herramienta conecta Slack y las aplicaciones de Google Workspace, como Gmail, Docs, Sheets, Slides y Calendar, para que los grupos de trabajo consulten datos empresariales sin cambiar continuamente de plataforma.",
+  "Los usuarios podrán pedirle a Gemini que reúna información disponible en esos servicios. Un vendedor, por ejemplo, puede revisar antecedentes de un cliente antes de una reunión, pedir un resumen de una oportunidad o utilizar esos datos para preparar un correo de seguimiento. El sistema no reemplaza esas plataformas ni supone, según las compañías, una migración de datos. Su función consiste en permitir que Gemini acceda a información de los servicios conectados para responder consultas, colaborar en la preparación de materiales y asistir en determinadas tareas.",
+  "Karthik Narain, Chief Product and Customer Officer de Google Cloud, afirmó que el objetivo es reunir \"correos, documentos, código, datos y aplicaciones empresariales desde un solo lugar y con un contexto compartido\".",
+  "La principal novedad para los grupos de trabajo es la extensión Salesforce en Gemini. Esta función permite consultar datos actualizados sobre oportunidades comerciales, cuentas y contactos desde las aplicaciones de Google Workspace. Google prevé que, más adelante, sea posible cargar notas, compromisos y próximos pasos en Salesforce desde Gemini.",
+  "Las empresas precisaron que los cambios no se guardarán de forma automática. El usuario deberá aprobar cada actualización antes de que llegue a Salesforce, con los permisos asignados en esa plataforma. Esa condición busca que los registros comerciales no se modifiquen sin revisión humana.",
+  "La integración entre Slack y Gemini busca vincular las conversaciones internas con las herramientas de creación de documentos de Google. Los usuarios ya pueden buscar información en mensajes y canales de Slack desde Gemini, siempre dentro de los permisos habilitados por la organización. Las compañías anunciaron que próximamente será posible mencionar a Gemini dentro de un mensaje directo o un hilo de Slack. A partir del contenido de esa conversación, el asistente podrá ayudar a elaborar un documento en Google Docs, una presentación en Google Slides, una hoja de cálculo o un evento en Calendar.",
+  "Con el conector de Tableau, Gemini puede responder preguntas sobre datos empresariales en lenguaje natural. Los usuarios pueden pedir una visualización o consultar indicadores sin abrir Tableau de manera directa, aunque la información se obtendrá de esa plataforma. La integración aplicará los controles ya disponibles en Tableau, como la seguridad a nivel de fila.",
+  "Esto significa que dos empleados podrían hacer la misma pregunta y recibir resultados distintos si tienen autorizaciones diferentes para acceder a los datos. Asimismo, incluye Tableau Knowledge, una función que reúne definiciones, métricas y documentación interna. El objetivo es que el sistema identifique qué representa cada indicador antes de responder.",
+  "Geminiforce opera dentro de los mecanismos de gobernanza empresarial ya existentes. Las organizaciones pueden administrar qué agentes se utilizan, qué modelos de inteligencia artificial están disponibles y a qué datos puede acceder cada persona.",
+  "Miguel Milano, presidente y Chief Operating Officer de Salesforce, señaló que la propuesta funcionará cuando la inteligencia artificial conozca los datos y procesos de cada organización."
+ ],
+ "img": "https://www.infobae.com/resizer/v2/76PSM4FHFJHG5BD5W6QCOBZSHE.png?auth=01ee60b635c927a1bb5017569d86bf7f77855f8d38806d4b996e9da89392a6c5&smart=true&width=720&height=392",
+ "pos": "",
+ "fecha": "2026-12-25T12:01:52.421541+00:00",
+ "cobertura": 1,
+ "fuentes": [
+  "https://www.infobae.com/tecno/2026/12/25/que-es-geminiforce-ahora-la-ia-de-google-integra-los-datos-de-clientes-de-salesforce-en-workspace/"
+ ],
+ "titulos_fuente": [
+  "Qué es Geminiforce: ahora la IA de Google integra los datos de clientes de Salesforce en Workspace"
+ ]
+}
