@@ -1,0 +1,36 @@
+{
+ "id": "202612260901-4f80",
+ "slug": "iberia-e-ikea-espana-confirmaron-filtraciones-de-datos-4f80",
+ "sec": "tecnologia",
+ "titulo": "Iberia e Ikea España confirmaron filtraciones de datos",
+ "bajada": "Los ciberataques comprometieron información de vuelos y pedidos comerciales, pero no afectaron contraseñas ni datos bancarios. Se suma a una oleada de hackeos.",
+ "parrafos": [
+  "Iberia e Ikea España confirmaron este viernes que sufrieron incidentes de seguridad informática que expusieron datos personales de sus clientes. Los casos se integran en una ola de ciberataques que ha golpeado a múltiples organizaciones españolas en las últimas semanas.",
+  "La aerolínea de bandera española Iberia detectó un acceso no autorizado a su sistema de gestión de equipaje extraviado. La compañía aclaró que el incidente no tuvo alcance masivo y afectó a un número muy limitado de clientes.",
+  "Entre los datos filtrados figuran nombres y apellidos, direcciones de correo electrónico, números de teléfono, identificadores de pasajeros, números de billetes y detalles sobre vuelos como origen y destino. También se expusieron direcciones de entrega y etiquetas de equipaje.",
+  "Iberia fue categórica al señalar que no se vieron comprometidas las contraseñas, los datos de acceso a las cuentas de usuarios ni información de tarjetas bancarias. La compañía notificó a las autoridades de protección de datos e implementó medidas para contener el incidente.",
+  "El caso de Ikea España tuvo características distintas. La multinacional sueca sufrió un ciberataque dirigido a uno de sus proveedores externos. La filtración alcanzó información de clientes que habían realizado valoraciones u opiniones sobre productos.",
+  "Los datos potencialmente comprometidos incluyen nombres o apodos, direcciones de correo electrónico e información vinculada con pedidos realizados en 2024 y años anteriores. Ikea denunció el hecho ante las autoridades, notificó a los afectados e inició una investigación con especialistas externos en ciberseguridad.",
+  "Ambas compañías recomendaron a sus clientes prestar atención a posibles comunicaciones fraudulentas que suplanten sus identidades y extremar precauciones.",
+  "Esta oleada de ciberataques también impactó a otras organizaciones españolas en las últimas semanas. La distribuidora eléctrica Endesa informó sobre un ataque a sistemas de un proveedor tecnológico descubierto el 9 de diciembre, que extrajo datos personales como nombres, apellidos y números de teléfono, aunque no datos bancarios. Endesa aseguró que no hay constancia de uso fraudulento de los datos.",
+  "Renfe, la empresa estatal de ferrocarriles, confirmó un hackeo el 11 de diciembre en su división de transporte de pasajeros que incluyó robo de información de usuarios registrados en su web, incluidas contraseñas.",
+  "Aena, la empresa que administra los aeropuertos españoles, anunció vulneraciones en su seguridad provocadas por acceso no autorizado de un agente externo, con filtración de información de diversos repositorios documentales.",
+  "La Liga de Fútbol Profesional denunció la extracción de datos personales de usuarios registrados en una plataforma tecnológica de servicios a aficionados entre el 13 y el 16 de noviembre.",
+  "Redsys, empresa de procesadores de pagos, sufrió un ataque durante el Cyber Monday en noviembre que afectó aproximadamente 500.000 tarjetas utilizadas en compras por internet.",
+  "Nuek, la división de medios de pago del gigante tecnológico Indra, registró un incidente de ciberseguridad que afectó la disponibilidad del servicio para varios clientes, aunque se recuperó en menos de 24 horas.",
+  "También empresas de origen extranjero que operan en España como Nestlé, Booking y Wizz Air informaron de incidentes de seguridad.",
+  "Los organismos públicos tampoco escaparon. La Agencia Tributaria sufrió entre el 4 y el 9 de diciembre consultas masivas no autorizadas que permitieron acceder a nombres y apellidos a partir del número de identificación fiscal de ciudadanos."
+ ],
+ "img": "https://media.perfil.com/prod/images/gm_preview/72c5b9cc4bca-iberia-compra-air-europa-800944.jpg",
+ "pos": "",
+ "fecha": "2026-12-26T12:01:45.937994+00:00",
+ "cobertura": 2,
+ "fuentes": [
+  "https://www.clarin.com/mundo/oleada-hackeos-espana-iberia-ikea-sufrieron-filtraciones-datos-clientes_0_NnLVFzuURK.html",
+  "https://www.perfil.com/sociedad/oleada-de-ciberataques-en-espana-iberia-e-ikea-confirmaron-filtraciones-de-datos-de-sus-clientes-ayMra2i1Hlzv"
+ ],
+ "titulos_fuente": [
+  "Oleada de ciberataques en España: Iberia e Ikea confirmaron filtraciones de datos de sus clientes",
+  "Oleada de hackeos en España: Iberia e Ikea también sufrieron filtraciones de datos de sus clientes"
+ ]
+}
