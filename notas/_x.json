@@ -229,6 +229,13 @@
    "url": "https://paralelo34.com.ar/nota/iberia-e-ikea-espana-confirmaron-filtraciones-de-datos-4f80/",
    "dia": "2026-12-26",
    "ts": "2026-12-26T12:11:47+00:00"
+  },
+  {
+   "tipo": "nota",
+   "id": "202612260901-ce53",
+   "url": "https://paralelo34.com.ar/nota/incendio-en-residencia-de-ancianos-en-brasil-deja-13-muertos-ce53/",
+   "dia": "2026-12-26",
+   "ts": "2026-12-26T15:02:58+00:00"
   }
  ],
  "dato": "2026-12-25",
@@ -240,6 +247,7 @@
  "hilo": "2026-12-26",
  "seguidores": {
   "2026-12-24": 0,
-  "2026-12-25": 0
+  "2026-12-25": 0,
+  "2026-12-26": 0
  }
 }
