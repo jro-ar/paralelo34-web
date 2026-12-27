@@ -1,0 +1,25 @@
+{
+ "id": "202612271801-6fb8",
+ "slug": "cargar-el-celular-en-el-auto-dana-la-bateria-a-largo-plazo-6fb8",
+ "sec": "tecnologia",
+ "titulo": "Cargar el celular en el auto daña la batería a largo plazo",
+ "bajada": "Las fluctuaciones de voltaje, el calor y el uso simultáneo del teléfono desgastan la batería de litio durante los viajes.",
+ "parrafos": [
+  "Conectar el celular al puerto USB del automóvil durante viajes largos expone el dispositivo a condiciones que deterioran la batería, independientemente de si se trata de un iPhone o un equipo Android. El problema surge de la combinación de varios factores que actúan en simultáneo sobre la batería de litio.",
+  "El sistema eléctrico del auto funciona con corriente continua, pero genera fluctuaciones de voltaje cuando el motor está encendido o cuando hay otros aparatos conectados. Los cargadores de automóvil incorporan un regulador de voltaje para mantener un flujo de energía constante, pero aun así pueden generar variaciones que dañan la batería a largo plazo. También cuentan con un limitador de corriente que controla cuánta energía llega al teléfono en cada momento.",
+  "La recomendación es usar siempre el cargador proporcionado por el fabricante o uno de una marca reconocida. Los accesorios genéricos incrementan el riesgo de fallos en la carga. Una conexión floja puede provocar una carga intermitente o ausencia total de carga, por lo que es necesario verificar que el cargador quede bien ajustado tanto en la toma del auto como en el teléfono. El cable de carga requiere atención particular: el uso de cables dañados puede suponer un riesgo de descarga eléctrica o incendio, y deben reemplazarse apenas se detecte algún signo de desgaste.",
+  "El calor es uno de los factores que más deteriora una batería de litio. Dentro de un auto, la temperatura sube con rapidez, especialmente si el teléfono queda expuesto a la luz solar directa sobre el tablero. Los cargadores rápidos generan más calor durante el proceso, lo que afecta la química interna de la batería. Esa combinación de calor ambiental y calor generado por la propia carga acelera el desgaste. El frío extremo tampoco es inofensivo: las temperaturas muy bajas pueden hacer que la batería se descargue más rápido. La recomendación es esperar a que la temperatura del entorno y del dispositivo se ubique dentro de un rango moderado antes de iniciar la carga.",
+  "Usar el teléfono de forma activa mientras está conectado al puerto del auto modifica el equilibrio entre la energía que entra y la que se consume. Esto genera lo que se conoce como carga parasitaria, un proceso que aumenta el calor y reduce la eficiencia general de la carga. Un comportamiento de riesgo frecuente es dejar el teléfono conectado al cargador del auto incluso cuando está completamente cargado, lo que prolonga innecesariamente la exposición a estas condiciones adversas.",
+  "La transferencia de datos que ocurre de forma simultánea a la carga también influye en el desgaste. Esto es habitual cuando el dispositivo funciona enlazado a Android Auto o Apple CarPlay durante todo el trayecto, ya que combina el consumo energético del teléfono con la carga y la transmisión de datos al mismo tiempo."
+ ],
+ "img": "https://www.infobae.com/resizer/v2/3H7DUE4YSJDYRJ5NVMD7PU6BPI.png?auth=1986f7a8d9eb5b1b4fc4575341e0ebd01fa89c92980bc9666fac11bef7258fa6&smart=true&width=1920&height=1080",
+ "pos": "",
+ "fecha": "2026-12-27T21:01:42.295474+00:00",
+ "cobertura": 1,
+ "fuentes": [
+  "https://www.infobae.com/tecno/2026/12/27/que-pasa-si-conectas-el-celular-al-puerto-usb-del-auto-durante-un-viaje-largo/"
+ ],
+ "titulos_fuente": [
+  "Qué pasa si conectas el celular al puerto USB del auto durante un viaje largo"
+ ]
+}
