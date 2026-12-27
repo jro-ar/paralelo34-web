@@ -271,6 +271,13 @@
    "url": "https://paralelo34.com.ar/nota/incendio-en-tierra-santa-evacuaron-el-parque-tematico-5d64/",
    "dia": "2026-12-26",
    "ts": "2026-12-27T00:03:09+00:00"
+  },
+  {
+   "tipo": "nota",
+   "id": "202612261801-240f",
+   "url": "https://paralelo34.com.ar/nota/enero-trae-aumentos-en-prepagas-luz-gas-e-impuestos-240f/",
+   "dia": "2026-12-27",
+   "ts": "2026-12-27T11:12:27+00:00"
   }
  ],
  "dato": "2026-12-25",
@@ -283,6 +290,7 @@
  "seguidores": {
   "2026-12-24": 0,
   "2026-12-25": 0,
-  "2026-12-26": 0
+  "2026-12-26": 0,
+  "2026-12-27": 0
  }
 }
