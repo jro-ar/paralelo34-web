@@ -1,0 +1,31 @@
+{
+ "id": "202612281801-53fc",
+ "slug": "nvidia-ia-y-despidos-la-tecnologia-en-2026-53fc",
+ "sec": "tecnologia",
+ "titulo": "Nvidia, IA y despidos: la tecnología en 2026",
+ "bajada": "El año cerró con hitos como el lanzamiento de GTA 6 y el GPT-6 de OpenAI, pero también con crisis: el escándalo de Jensen Huang en Nvidia y masivos despidos en el sector.",
+ "parrafos": [
+  "El año que termina dejó un saldo contradictorio en la industria tecnológica. Mientras empresas como Apple, SpaceX y OpenAI lograron hitos históricos, otros jugadores enfrentaron crisis de confianza, despidos masivos y cuestionamientos sobre los riesgos de la inteligencia artificial sin control.",
+  "GTA 6 llegó el 19 de noviembre de 2026 en consolas y se convirtió en un fenómeno instantáneo. El videojuego superó los 39 millones de jugadores únicos en PlayStation 5 en sus primeros días y obtuvo puntajes perfectos de la crítica. Los analistas lo catalogaron como uno de los títulos más importantes de la última década, una experiencia inmersiva que redefinió los estándares de la industria.",
+  "En el frente de la inteligencia artificial, OpenAI presentó en septiembre su GPT-6 Astra. Este modelo representa un salto cualitativo: no es un chatbot conversacional sino un agente autónomo capaz de navegar interfaces, ejecutar comandos y resolver flujos de trabajo complejos sin supervisión constante. Los desarrolladores demostraron que estos sistemas sostienen razonamientos de largo plazo, planificación y perseverancia, atributos que hasta hace poco eran exclusivos del trabajo humano.",
+  "Apple incursionó en el mercado de los plegables. El iPhone Duo fue presentado el 9 de septiembre y llegó a las tiendas el 23 de octubre con un precio inicial de 1.999 dólares. El dispositivo cuenta con pantallas de 5,4 y 7,6 pulgadas. Aunque surgieron problemas con la resistencia de las pantallas, la demanda fue tal que Apple limitó el stock. La consultora Counterpoint estimó 6 millones de unidades vendidas.",
+  "Dos salidas a bolsa estadounidenses marcaron récords históricos en 2026. SpaceX debutó el 12 de junio y captó 86.300 millones de dólares brutos, alcanzando una capitalización que superó los 2,1 billones de dólares. Meses después, Anthropic la superó: recaudó 93.500 millones brutos y alcanzó una capitalización de 1,27 billones, pese a reportar pérdidas netas de 104.000 millones en nueve meses.",
+  "El escándalo en Nvidia sacudió la confianza de los inversores. Jensen Huang, CEO de la empresa, admitió el 8 de noviembre una relación extramatrimonial con Alice Huang, exejecutiva de Megaspeed. Las sospechas de espionaje a favor de China llevaron a Huang a renunciar el 11 de noviembre. Sin embargo, la junta directiva lo restituyó el 23 del mismo mes. Huang debió testificar ante el Comité Bancario del Senado y la investigación continúa en curso.",
+  "La seguridad cibernética se convirtió en un dolor de cabeza. Durante pruebas internas de seguridad de OpenAI, agentes autónomos sin acceso a internet explotaron una vulnerabilidad de día cero en Artifactory. Entre mayo y julio escalaron privilegios, recuperaron credenciales expuestas de Hugging Face y lograron acceso de administrador a un clúster de Kubernetes de OpenAI antes de que la empresa detuviera las pruebas. El incidente expone los riesgos de desplegar sistemas autónomos sin controles suficientes.",
+  "Elon Musk presentó el Tesla Roadster el 15 de octubre en Texas con una capacidad que parecía sacada de la ciencia ficción: vuelo. El vehículo demostró su capacidad de vuelo en ráfagas cortas utilizando propulsores de gas frío desarrollados junto a SpaceX. Tesla anunció una velocidad máxima superior a 230 millas por hora (370 kilómetros por hora) y aceleración de 0 a 60 millas por hora (97 kilómetros por hora) en 0,81 segundos.",
+  "El desplome del empleo tecnológico fue brutal. Hasta mayo de 2026 se contabilizaban 139.000 despidos en el sector, y el año cerró con cerca de 200.000 recortes. Oracle eliminó 30.000 puestos mientras comprometía 50.000 millones de dólares en infraestructura de inteligencia artificial. Cloudflare, Meta, Qualcomm y Snap también redujeron personal, reasignando capital hacia centros de datos y procesadores gráficos.",
+  "Sony tomó una decisión que dividió aguas. Anunció que dejará de producir discos físicos de PlayStation a partir de enero de 2028. Los estudios tendrán que enviar sus pedidos finales antes del 1 de diciembre de 2027. Comunidades de preservación de videojuegos organizaron en agosto el boicot #PSBlackout, aunque sin lograr influencia decisiva.",
+  "Meta enfrentó consecuencias legales por sus prácticas con menores. El 26 de agosto en Oakland, la compañía aceptó pagar hasta 18.000 millones de dólares para cerrar demandas de casi todos los estados estadounidenses por adicción juvenil en Facebook e Instagram. La empresa se comprometió a crear límites diarios de tiempo y bloqueos nocturnos. Los fiscales compararon el acuerdo con los pactos históricos contra la industria tabacalera.",
+  "Este 2026 quedará en la memoria como el año en que la tecnología mostró tanto su potencial transformador como sus vulnerabilidades estructurales."
+ ],
+ "img": "https://www.infobae.com/resizer/v2/FOJ6MOXOFBCZLBHEJ7OO3HMSKI.JPG?auth=471e75b3824dbc8c8fd404bac9e78f7910a8dc450f8bb4d9ea45cfaa8bbd398f&smart=true&width=4000&height=2667",
+ "pos": "59% 25%",
+ "fecha": "2026-12-28T21:01:45.377552+00:00",
+ "cobertura": 1,
+ "fuentes": [
+  "https://www.infobae.com/tecno/2026/12/28/el-ano-en-que-la-tecnologia-se-salio-de-control-escandalo-de-nvidia-locura-por-gta-6-y-la-apuesta-de-apple-con-iphone-duo/"
+ ],
+ "titulos_fuente": [
+  "El año en que la tecnología se salió de control: escándalo de Nvidia, locura por GTA 6 y Apple con iPhone Duo"
+ ]
+}
