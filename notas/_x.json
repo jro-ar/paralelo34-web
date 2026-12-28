@@ -334,6 +334,13 @@
    "url": "https://paralelo34.com.ar/nota/crean-en-la-uba-un-test-para-detectar-virus-en-gatos-d545/",
    "dia": "2026-12-28",
    "ts": "2026-12-28T11:11:59+00:00"
+  },
+  {
+   "tipo": "nota",
+   "id": "202612280901-d629",
+   "url": "https://paralelo34.com.ar/nota/consumo-cayo-1-8-en-octubre-y-la-economia-atraviesa-una-crisis-d629/",
+   "dia": "2026-12-28",
+   "ts": "2026-12-28T12:12:34+00:00"
   }
  ],
  "dato": "2026-12-25",
@@ -347,6 +354,7 @@
   "2026-12-24": 0,
   "2026-12-25": 0,
   "2026-12-26": 0,
-  "2026-12-27": 0
+  "2026-12-27": 0,
+  "2026-12-28": 0
  }
 }
