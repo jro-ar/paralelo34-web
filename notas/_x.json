@@ -397,6 +397,13 @@
    "url": "https://paralelo34.com.ar/nota/la-libertad-avanza-apoyara-a-torres-en-chubut-el-21-de-marzo-966f/",
    "dia": "2026-12-29",
    "ts": "2026-12-29T12:11:56+00:00"
+  },
+  {
+   "tipo": "nota",
+   "id": "202612290901-1b15",
+   "url": "https://paralelo34.com.ar/nota/murio-la-china-franco-en-un-incendio-en-tierra-del-fuego-1b15/",
+   "dia": "2026-12-29",
+   "ts": "2026-12-29T15:03:12+00:00"
   }
  ],
  "dato": "2026-12-28",
@@ -412,6 +419,7 @@
   "2026-12-25": 0,
   "2026-12-26": 0,
   "2026-12-27": 0,
-  "2026-12-28": 0
+  "2026-12-28": 0,
+  "2026-12-29": 0
  }
 }
