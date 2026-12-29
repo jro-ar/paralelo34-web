@@ -260,10 +260,21 @@ def bajar_foto(url):
         return None
 
 
+def es_urgente(n):
+    """Tema grande y fresco: 3 o más medios lo publicaron y la nota tiene menos de 2 horas."""
+    return n.get("cobertura", 1) >= COBERTURA_PRIMICIA and AHORA - datetime.fromisoformat(n["fecha"]) < timedelta(hours=2)
+
+
 def componer(n):
-    """Título + dato clave. X cuenta hasta 280; se deja margen."""
-    texto = f"{n['titulo'].strip()}\n\n{n['bajada'].strip()}"
-    return texto if len(texto) <= 270 else n["titulo"].strip()
+    """Título + dato clave. Los temas grandes salen en formato de último momento. X cuenta hasta 280."""
+    titulo, bajada = n["titulo"].strip(), n["bajada"].strip()
+    if es_urgente(n):
+        for texto in (f"🔴 URGENTE | {titulo}\n\n{bajada}\n\nNoticia en desarrollo.",
+                      f"🔴 URGENTE | {titulo}\n\n{bajada}", f"🔴 URGENTE | {titulo}"):
+            if len(texto) <= 270:
+                return texto
+    texto = f"{titulo}\n\n{bajada}"
+    return texto if len(texto) <= 270 else titulo
 
 
 def escribir(page, texto):
