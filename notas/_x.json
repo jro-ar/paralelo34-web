@@ -427,12 +427,11 @@
    "ts": "2026-12-29T20:03:20+00:00"
   }
  ],
- "dato": "2026-12-28",
+ "dato": "2026-12-29",
  "dolar_previo": {
   "blue": 1720.0,
-  "oficial": 1655.0,
-  "bolsa": 1652.0,
-  "contadoconliqui": 1743.5
+  "bolsa": 1652.7,
+  "contadoconliqui": 1741.1
  },
  "hilo": "2026-12-29",
  "seguidores": {
