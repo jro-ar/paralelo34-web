@@ -469,11 +469,12 @@
    "ts": "2026-12-30T16:02:37+00:00"
   }
  ],
- "dato": "2026-12-29",
+ "dato": "2026-12-30",
  "dolar_previo": {
-  "blue": 1720.0,
-  "bolsa": 1652.7,
-  "contadoconliqui": 1741.1
+  "blue": 1715.0,
+  "oficial": 1655.0,
+  "bolsa": 1667.5,
+  "contadoconliqui": 1750.6
  },
  "hilo": "2026-12-30",
  "seguidores": {
