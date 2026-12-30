@@ -1,0 +1,27 @@
+{
+ "id": "202612300901-d65e",
+ "slug": "robaron-codigo-fuente-de-gemini-a-google-durante-navidad-d65e",
+ "sec": "tecnologia",
+ "titulo": "Robaron código fuente de Gemini a Google durante Navidad",
+ "bajada": "Un atacante accedió a un entorno de pruebas el 24 y 25 de diciembre. Google confirmó el incidente cuatro días después, el 29 de diciembre.",
+ "parrafos": [
+  "Google admitió el martes 29 de diciembre que un atacante robó código fuente de Gemini, su asistente de inteligencia artificial, durante las festividades navideñas. Se trata del primer caso público de este tipo reportado por una gran empresa del sector.",
+  "El intruso aprovechó una vulnerabilidad en las credenciales de un empleado para acceder a un entorno de pruebas aislado en la nube. Desde allí extrajo copias del código de Gemini 4 Hydrogen y Gemini 4 Carbon, dos versiones ya disponibles para el público. Los equipos de seguridad detectaron la intrusión y bloquearon el acceso.",
+  "Heather Adkins, vicepresidenta de Ingeniería de Seguridad de Alphabet, y Chris Betz, director de Seguridad de la Información de Google Cloud, firmaron el comunicado oficial. Ambos sostuvieron que no hay evidencia de manipulación en los modelos, participación de empleados internos ni acceso a datos de clientes o usuarios. Tampoco confirmaron que el atacante llegara a proyectos de IA sin lanzar al mercado.",
+  "Lo que Google no explicó es por qué esperó cuatro días para comunicar públicamente lo sucedido. Los hechos ocurrieron el 24 y 25 de diciembre, pero la empresa recién informó el 29 del mismo mes. La compañía tampoco detalló el alcance exacto del robo ni especificó cuál fue la vulnerabilidad explotada.",
+  "Alphabet presentó una notificación ante la Comisión de Bolsa y Valores de Estados Unidos clasificando el ataque bajo normas de divulgación obligatoria de ciberataques. Google aseguró que sus productos y operaciones no resultaron afectados y que trabaja con las autoridades para identificar al responsable.",
+  "Adkins y Betz advirtieron que este no fue un hecho aislado. La compañía detectó una serie de intentos para acceder, destilar o extraer código de modelos de IA de Google y otras empresas del rubro. Para defenderse, Google combina detección automatizada, muestreo anti-destilación, aplicación rápida de controles de cuentas y capas del Secure AI Framework (SAIF).",
+  "\"Contrarrestar a adversarios que se mueven rápido y apuntan a las principales empresas de IA requiere una defensa colectiva\", indicaron los responsables de seguridad. El incidente cobra relevancia dado que Gemini superó recientemente los 1.000 millones de usuarios, lo que la convierte en un blanco valioso para actores maliciosos.",
+  "Sigue sin conocerse la gravedad práctica del robo. Google no detalló cuánto código fue extraído ni si el atacante puede obtener ventaja real de ese material."
+ ],
+ "img": "https://www.infobae.com/resizer/v2/AW57XUXLHZB3THKMNIBTX5KFA4.JPG?auth=cd16e696d76b499ba57cc8ce855db531595a7682e621e062679640e43f984fa2&smart=true&width=3000&height=1688",
+ "pos": "",
+ "fecha": "2026-12-30T12:01:52.378811+00:00",
+ "cobertura": 1,
+ "fuentes": [
+  "https://www.infobae.com/estados-unidos/2026/12/30/un-hacker-robo-codigo-fuente-de-gemini-en-navidad-y-google-tardo-dias-en-revelarlo-lo-que-se-llevo-y-lo-que-aun-se-desconoce/"
+ ],
+ "titulos_fuente": [
+  "Un hacker robó código fuente de Gemini en Navidad y Google tardó días en revelarlo: lo que se llevó y lo que aún se desconoce"
+ ]
+}
