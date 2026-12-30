@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<style>
+ body{font-family:Arial,Helvetica,sans-serif;background:#f3f4f6;margin:0;color:#111}
+ header{background:#0b2545;color:#fff;padding:14px 20px;font-size:20px;font-weight:bold}
+ header small{font-weight:normal;opacity:.8;font-size:14px;margin-left:8px}
+ main{max-width:760px;margin:20px auto;padding:0 14px}
+ .caja{background:#fff;border-radius:8px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.12);margin-bottom:20px}
+ label{display:block;font-weight:bold;margin:14px 0 6px}
+ input[type=text],textarea,select{width:100%;box-sizing:border-box;padding:10px;font-size:16px;border:1px solid #bbb;border-radius:6px;font-family:inherit}
+ textarea{min-height:260px}
+ .cuenta{font-weight:normal;color:#666;font-size:13px}
+ button{background:#c1121f;color:#fff;border:0;border-radius:6px;padding:14px 28px;font-size:18px;font-weight:bold;cursor:pointer;margin-top:20px}
+ button:disabled{background:#999}
+ #vista{max-width:100%;max-height:260px;margin-top:10px;display:none;border-radius:6px}
+ #msg{margin-top:14px;font-size:16px;font-weight:bold}
+ .ok{color:#137333}.mal{color:#c1121f}
+ table{width:100%;border-collapse:collapse;font-size:15px}
+ td{padding:8px 4px;border-bottom:1px solid #eee}
+ td.b{text-align:right}
+ .borrar{background:#fff;color:#c1121f;border:1px solid #c1121f;padding:5px 10px;font-size:13px;margin:0}
+</style>
+</head>
+<body>
+<header>Paralelo 34 <small>Cargar nota</small></header>
+<main>
+ <div class="caja">
+  <label>Sección</label>
+  <select id="seccion">
+   <option value="">Elegí la sección…</option>
+   <option>Política</option><option>Economía</option><option>Sociedad</option><option>Policiales</option>
+   <option>Deportes</option><option>Mundo</option><option>Espectáculos</option><option>Tecnología</option>
+  </select>
+  <label>Título <span class="cuenta" id="ct"></span></label>
+  <input type="text" id="titulo" maxlength="120">
+  <label>Bajada <span class="cuenta" id="cb"></span></label>
+  <input type="text" id="bajada" maxlength="300">
+  <label>Foto (JPG o PNG)</label>
+  <input type="file" id="foto" accept="image/jpeg,image/png,image/webp">
+  <img id="vista" alt="">
+  <label>Texto de la nota <span class="cuenta">(dejá una línea en blanco entre párrafos)</span></label>
+  <textarea id="texto"></textarea>
+  <button id="btn" onclick="publicar()">Publicar</button>
+  <div id="msg"></div>
+ </div>
+ <div class="caja">
+  <b>Notas cargadas</b> <span class="cuenta">(las más nuevas arriba)</span>
+  <table id="lista"><tr><td>Cargando…</td></tr></table>
+ </div>
+</main>
+<script>
+var foto = null, tipo = 'image/jpeg';
+function $(i){return document.getElementById(i)}
+function cuenta(){ $('ct').textContent = $('titulo').value.length + ' letras'; $('cb').textContent = $('bajada').value.length + ' letras'; }
+$('titulo').oninput = cuenta; $('bajada').oninput = cuenta;
+$('foto').onchange = function(){
+  var f = this.files[0]; foto = null;
+  if (!f) { $('vista').style.display='none'; return; }
+  if (f.size > 8*1024*1024) { aviso('La foto pesa demasiado (máximo 8 MB).', false); this.value=''; return; }
+  tipo = f.type || 'image/jpeg';
+  var r = new FileReader();
+  r.onload = function(){ $('vista').src = r.result; $('vista').style.display='block'; foto = r.result.split(',')[1]; };
+  r.readAsDataURL(f);
+};
+function aviso(t, ok){ $('msg').textContent = t; $('msg').className = ok ? 'ok' : 'mal'; }
+function publicar(){
+  var n = {seccion:$('seccion').value, titulo:$('titulo').value, bajada:$('bajada').value, texto:$('texto').value, foto:foto, tipo:tipo};
+  if (!n.seccion) return aviso('Elegí la sección.', false);
+  if (!n.titulo.trim()) return aviso('Falta el título.', false);
+  if (!n.bajada.trim()) return aviso('Falta la bajada.', false);
+  if (!foto) return aviso('Falta la foto.', false);
+  if (!n.texto.trim()) return aviso('Falta el texto.', false);
+  $('btn').disabled = true; aviso('Publicando…', true);
+  google.script.run.withSuccessHandler(function(){
+    $('btn').disabled = false;
+    aviso('Listo. La nota aparece arriba de todo en la portada y en su sección en unos 10 minutos.', true);
+    ['titulo','bajada','texto','foto'].forEach(function(i){ $(i).value=''; });
+    $('seccion').value=''; foto=null; $('vista').style.display='none'; cuenta(); cargar();
+  }).withFailureHandler(function(e){
+    $('btn').disabled = false; aviso('No se pudo publicar: ' + e.message, false);
+  }).publicar(n);
+}
+function cargar(){
+  google.script.run.withSuccessHandler(function(l){
+    var t = $('lista'); t.innerHTML = '';
+    if (!l.length) { t.innerHTML = '<tr><td>Todavía no hay notas cargadas.</td></tr>'; return; }
+    l.forEach(function(x){
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td></td><td></td><td></td><td class="b"><button class="borrar">Borrar</button></td>';
+      tr.cells[0].textContent = x.fecha; tr.cells[1].textContent = x.seccion; tr.cells[2].textContent = x.titulo;
+      tr.querySelector('button').onclick = function(){
+        if (!confirm('¿Borrar esta nota del sitio?')) return;
+        this.disabled = true;
+        google.script.run.withSuccessHandler(cargar).borrar(x.id);
+      };
+      t.appendChild(tr);
+    });
+  }).listar();
+}
+cuenta(); cargar();
+</script>
+</body>
+</html>

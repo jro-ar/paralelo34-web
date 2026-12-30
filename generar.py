@@ -322,6 +322,9 @@ def leer_banners():
 #   1-edesur.com.ar_hasta_31-01-2027
 DRIVE_CARPETA = os.environ.get("DRIVE_BANNERS", "") or (open(os.path.join(BASE, "banners", "drive.txt")).read().strip()
                                                         if os.path.exists(os.path.join(BASE, "banners", "drive.txt")) else "")
+NOTAS_DRIVE = (open(os.path.join(BASE, "banners", "notas_drive.txt")).read().strip()
+               if os.path.exists(os.path.join(BASE, "banners", "notas_drive.txt")) else "")
+from manuales import leer as leer_manuales
 DONDE_DRIVE = {"portada": "portada", "secciones": "secciones", "todo el sitio": "todo", "todo": "todo"}
 
 def _drive_listar(carpeta_id):
@@ -605,18 +608,19 @@ def cargar_propias():
 def armar(notas, actual, dol):
     """Reparte las notas en los bloques de la pagina."""
     por_cobertura = sorted(notas, key=lambda n: (len(n["medios"]), n["fecha"]), reverse=True)
-    lead = por_cobertura[0]
+    arriba = sorted([n for n in notas if n.get("arriba")], key=lambda n: n["fecha"], reverse=True)
+    lead = arriba[0] if arriba else por_cobertura[0]  # las notas cargadas a mano van primero
     resto = [n for n in notas if n is not lead]
     if not actual:
         # portada: variedad de secciones en los destacados
-        side, vistas = [], {lead["sec"]}
-        for n in sorted(resto, key=lambda n: (len(n["medios"]), n["fecha"]), reverse=True):
+        side, vistas = [n for n in arriba[1:3]], {lead["sec"]}
+        for n in sorted([n for n in resto if n not in side], key=lambda n: (len(n["medios"]), n["fecha"]), reverse=True):
             if n["sec"] not in vistas:
                 side.append(n); vistas.add(n["sec"])
             if len(side) == 3:
                 break
     else:
-        side = resto[:3]
+        side = (arriba[1:3] + [n for n in resto if n not in arriba])[:3]
     usados = {id(lead)} | {id(n) for n in side}
     grid = [n for n in resto if id(n) not in usados][:24 if not actual else 30]
     rank = [n for n in por_cobertura if len(n["medios"]) > 1][:5] or por_cobertura[:5]
@@ -663,6 +667,14 @@ def main():
             print("Muy pocas notas: no se publica para no romper el sitio.")
             sys.exit(1)
         encuadrar(grupos)
+    fotos_manuales = {}
+    if modo == "propias":
+        # notas cargadas a mano desde el Drive de paralelo34ar (carpeta "Cargar notas")
+        manuales, fotos_manuales = leer_manuales(bajar, NOTAS_DRIVE, NOMBRE, AHORA, AR, DOMINIO)
+        if manuales:
+            paginas = sorted(manuales + paginas, key=lambda n: n["fecha"], reverse=True)
+            propias = sorted(manuales + propias, key=lambda n: n["fecha"], reverse=True)
+            grupos = sorted(manuales + grupos, key=lambda n: n["fecha"], reverse=True)
     dol = dolar()
     global BANNERS
     BANNERS = leer_banners() + leer_banners_drive()
@@ -680,6 +692,10 @@ def main():
                 open(dest, "wb").write(b["contenido"])
                 continue
             shutil.copy(os.path.join(BASE, "banners", b["ruta"]), dest)
+    for ruta, datos in fotos_manuales.items():
+        dest = os.path.join(OUT, ruta)
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        open(dest, "wb").write(datos)
     def escribir(ruta, contenido):
         dest = os.path.join(OUT, ruta.strip("/"), "index.html") if ruta != "/" else os.path.join(OUT, "index.html")
         os.makedirs(os.path.dirname(dest), exist_ok=True)
