@@ -26,6 +26,18 @@
 <body>
 <header>Paralelo 34 <small>Cargar nota</small></header>
 <main>
+ <div class="caja" id="acceso" style="max-width:380px;margin:40px auto">
+  <b id="acc_tit">Entrar al panel</b>
+  <p class="cuenta" id="acc_txt"></p>
+  <label>Usuario</label><input type="text" id="usuario" autocomplete="username">
+  <label>Clave</label><input type="password" id="clave" autocomplete="current-password"
+   style="width:100%;box-sizing:border-box;padding:10px;font-size:16px;border:1px solid #bbb;border-radius:6px">
+  <div id="rep" style="display:none"><label>Repetí la clave</label><input type="password" id="clave2" autocomplete="new-password"
+   style="width:100%;box-sizing:border-box;padding:10px;font-size:16px;border:1px solid #bbb;border-radius:6px"></div>
+  <button id="btn_acc" onclick="acceder()">Entrar</button>
+  <div id="msg_acc" class="mal" style="margin-top:12px;font-weight:bold"></div>
+ </div>
+ <div id="panel" style="display:none">
  <div class="caja">
   <label>Sección</label>
   <select id="seccion">
@@ -49,9 +61,27 @@
   <b>Notas cargadas</b> <span class="cuenta">(las más nuevas arriba)</span>
   <table id="lista"><tr><td>Cargando…</td></tr></table>
  </div>
+ <p style="text-align:center"><a href="#" onclick="salir();return false" style="color:#666">Salir del panel</a></p>
+ </div>
 </main>
 <script>
-var foto = null, tipo = 'image/jpeg';
+var foto = null, tipo = 'image/jpeg', ficha = null, nuevo = false;
+function vencida(e){ if (e && e.message && e.message.indexOf('SESION') >= 0) { salir(); $('msg_acc').textContent = 'La sesión terminó. Entrá de nuevo.'; return true; } return false; }
+function mostrarPanel(){ $('acceso').style.display='none'; $('panel').style.display='block'; cargar(); }
+function salir(){ ficha = null; $('panel').style.display='none'; $('acceso').style.display='block'; $('clave').value=''; }
+function acceder(){
+  var u = $('usuario').value, c = $('clave').value;
+  $('msg_acc').textContent = '';
+  if (nuevo && c !== $('clave2').value) { $('msg_acc').textContent = 'Las dos claves no son iguales.'; return; }
+  $('btn_acc').disabled = true;
+  google.script.run.withSuccessHandler(function(f){ $('btn_acc').disabled = false; ficha = f; nuevo = false; $('rep').style.display='none'; mostrarPanel(); })
+    .withFailureHandler(function(e){ $('btn_acc').disabled = false; $('msg_acc').textContent = e.message; })[nuevo ? 'crearUsuario' : 'entrar'](u, c);
+}
+$('clave').onkeydown = function(e){ if (e.key === 'Enter') acceder(); };
+google.script.run.withSuccessHandler(function(hay){
+  nuevo = !hay;
+  if (nuevo) { $('acc_tit').textContent = 'Crear el usuario del panel'; $('acc_txt').textContent = 'Es la primera vez: elegí un usuario y una clave (mínimo 8 caracteres). Después vas a entrar siempre con esos datos.'; $('rep').style.display='block'; $('btn_acc').textContent = 'Crear y entrar'; }
+}).configurado();
 function $(i){return document.getElementById(i)}
 function cuenta(){ $('ct').textContent = $('titulo').value.length + ' letras'; $('cb').textContent = $('bajada').value.length + ' letras'; }
 $('titulo').oninput = cuenta; $('bajada').oninput = cuenta;
@@ -79,8 +109,8 @@ function publicar(){
     ['titulo','bajada','texto','foto'].forEach(function(i){ $(i).value=''; });
     $('seccion').value=''; foto=null; $('vista').style.display='none'; cuenta(); cargar();
   }).withFailureHandler(function(e){
-    $('btn').disabled = false; aviso('No se pudo publicar: ' + e.message, false);
-  }).publicar(n);
+    $('btn').disabled = false; if (!vencida(e)) aviso('No se pudo publicar: ' + e.message, false);
+  }).publicar(ficha, n);
 }
 function cargar(){
   google.script.run.withSuccessHandler(function(l){
@@ -93,13 +123,13 @@ function cargar(){
       tr.querySelector('button').onclick = function(){
         if (!confirm('¿Borrar esta nota del sitio?')) return;
         this.disabled = true;
-        google.script.run.withSuccessHandler(cargar).borrar(x.id);
+        google.script.run.withSuccessHandler(cargar).withFailureHandler(vencida).borrar(ficha, x.id);
       };
       t.appendChild(tr);
     });
-  }).listar();
+  }).withFailureHandler(vencida).listar(ficha);
 }
-cuenta(); cargar();
+cuenta();
 </script>
 </body>
 </html>
