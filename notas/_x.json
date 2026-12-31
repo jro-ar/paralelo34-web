@@ -502,6 +502,13 @@
    "url": "https://paralelo34.com.ar/nota/argentinos-compraron-usd-4-106-millones-en-noviembre-a802/",
    "dia": "2026-12-31",
    "ts": "2026-12-31T11:12:04+00:00"
+  },
+  {
+   "tipo": "nota",
+   "id": "202612310821-905a",
+   "url": "https://paralelo34.com.ar/nota/milei-y-zamora-se-cruzaron-por-un-video-antiguo-905a/",
+   "dia": "2026-12-31",
+   "ts": "2026-12-31T11:52:35+00:00"
   }
  ],
  "dato": "2026-12-30",
@@ -519,6 +526,7 @@
   "2026-12-27": 0,
   "2026-12-28": 0,
   "2026-12-29": 0,
-  "2026-12-30": 0
+  "2026-12-30": 0,
+  "2026-12-31": 0
  }
 }
