@@ -1,0 +1,29 @@
+{
+ "id": "202612310901-4840",
+ "slug": "anthropic-freno-un-ciberataque-tras-robo-en-google-4840",
+ "sec": "tecnologia",
+ "titulo": "Anthropic frenó un ciberataque tras robo en Google",
+ "bajada": "Dario Amodei, CEO de la empresa creadora de Claude, confirmó que los intentos de intrusión no comprometieron sus sistemas. El ataque ocurrió esta semana.",
+ "parrafos": [
+  "Anthropic logró detener un ataque informático contra sus servidores apenas un día después de que Google anunciara que un hacker había robado código de dos de sus modelos de inteligencia artificial Gemini.",
+  "Dario Amodei, director ejecutivo de Anthropic, confirmó en su cuenta de X que la empresa consiguió evitar que los ataques de esta semana comprometieran su infraestructura. \"Hemos evitado que nos vulneren con los ataques de esta semana, pero que una organización resista un ataque y otra caiga en sus redes puede depender en gran medida de la suerte\", escribió.",
+  "El CEO aclaró que la seguridad seguirá siendo prioridad máxima en 2027. En los últimos meses la compañía ya había reasignado parte de su personal especializado hacia tareas de protección de sistemas, y tiene previsto intensificar esta priorización en enero.",
+  "Amodei también cuestionó el modelo actual de competencia en la industria de la IA. Señaló que no tiene sentido que las democracias lleven la delantera en desarrollo tecnológico si la propiedad intelectual y los modelos pueden ser robados fácilmente. \"Sigo creyendo que las democracias deben mantenerse por delante de las autocracias en el desarrollo de la IA, pero coincido con quienes critican que no tiene sentido llevar la delantera si la propiedad intelectual y los modelos pueden simplemente ser robados\", manifestó.",
+  "El ejecutivo propuso aumentar considerablemente la inversión en seguridad de toda la industria, aunque reconoció que esto podría ralentizar el desarrollo de nuevos modelos. \"Creo que la respuesta adecuada es aumentar considerablemente nuestra inversión en seguridad, aunque eso ralentice el desarrollo de los modelos\", expresó.",
+  "Amodei también respalda iniciativas legislativas que vinculen la capacidad de cómputo disponible para investigación y desarrollo de IA con estándares claros de seguridad. Según su postura, esta medida funcionaría como incentivo para que toda la industria priorice la protección de sistemas.",
+  "\"Toda la industria debe hacerlo de forma coordinada: debemos competir para alcanzar los mayores niveles de seguridad\", cerró en su publicación.",
+  "El incidente de Google ocurrió el 24 y 25 de diciembre, cuando un atacante aprovechó una vulnerabilidad relacionada con las credenciales de un empleado para acceder a un entorno de pruebas en la nube. Los sistemas afectados fueron Gemini 4 Hydrogen y Gemini 4 Carbon. Google informó que sus equipos de seguridad detectaron la actividad y bloquearon el acceso comprometido. La compañía confirmó que no hay indicios de manipulación de los modelos, participación de personas internas ni acceso no autorizado a datos de clientes, usuarios o entrenamiento. Google está trabajando con las fuerzas del orden para investigar el incidente e identificar al atacante."
+ ],
+ "img": "https://media.perfil.com/prod/images/gm_preview/dc4c587a5256-anthropic-2326017.webp",
+ "pos": "",
+ "fecha": "2026-12-31T12:01:49.290674+00:00",
+ "cobertura": 2,
+ "fuentes": [
+  "https://www.clarin.com/tecnologia/anthropic-freno-ciberataque-sistemas-dia-despues-google-revelara-robo-codigo_0_HfZycDVAWv.html",
+  "https://www.perfil.com/internacional/anthropic-revelo-que-paro-un-ataque-cibernetico-contra-sus-sistemas-un-dia-despues-que-google-sufriera-un-robo-de-codigo-aPS1M5y6ap5v"
+ ],
+ "titulos_fuente": [
+  "Anthropic reveló que paró un ataque cibernético contra sus sistemas un día después que Google sufriera un robo de código",
+  "Anthropic frenó un ciberataque contra sus sistemas un día después de que Google revelara el robo de código"
+ ]
+}
